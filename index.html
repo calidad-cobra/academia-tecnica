@@ -113,7 +113,7 @@ nav.tabs button[aria-current="page"] { color: var(--navy); border-bottom-color: 
    Reemplaza a la sección "Ruta de formación" y a las tarjetas, que repetían los mismos cursos. */
 .tiles { background: var(--white); padding: 34px 0 28px }
 .tiles .fila { display: flex; justify-content: space-around; max-width: 980px; margin: 0 auto }
-.tiles .fila.comp { justify-content: center; gap: 12% }
+.tiles .fila.comp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 4%; align-items: start }  /* tres por linea (usuario, 01-12-2026) */
 /* La ruta base va unida por una línea, como la "Ruta de formación" anterior que le gustaba al usuario (23-10-2026). */
 .tiles .fila.ruta { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)) }
 .tiles .fila.ruta::before { content: ""; position: absolute; left: calc(50% / var(--n, 4)); right: calc(50% / var(--n, 4)); top: 46px; height: 1px; background: var(--navy); opacity: .35 }
@@ -141,7 +141,8 @@ nav.tabs button[aria-current="page"] { color: var(--navy); border-bottom-color: 
   .tiles .fila.ruta::before { display: none }
   .tiles .fila { flex-wrap: wrap; gap: 16px 0 }
   .tiles .fila:not(.ruta) .tile { width: 50% }
-  .tiles .fila.comp { gap: 16px 0 }
+  .tiles .fila.comp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0 }
+  .tiles .fila.comp .tile { width: auto !important }
 }
 
 /* ---- contenido ---- */
@@ -4321,7 +4322,7 @@ ip ospf dead-interval 40</code></pre>
 /*TOOLBOX_INICIO*/
 {
   id: "toolbox", op: "tigo", code: "TBX-201", complementario: true, color: "--f10", fiber: "Turquesa", short: "Toolbox",
-  title: "Toolbox: app del técnico",
+  title: "Toolbox: la aplicación del técnico, de principio a fin",
   summary: "Cómo usar la app Toolbox en terreno: viaje al cliente, alta de fibra, WiFi Design, certificación, reparaciones, quiebres, cobre, ToIP, DTH y FATC. Basado únicamente en el Manual de Usuario APP DFEED – Toolbox Chile v3.3 (abril 2024).",
   lessons: [
     { id: "l1", title: "01.1 Ingreso a la app y menú de Soporte", min: 10, html: `
