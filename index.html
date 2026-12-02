@@ -4764,6 +4764,7 @@ ip ospf dead-interval 40</code></pre>
     ` },
     { id: "instalar_hgu", title: "2. Instalar y revisar el HGU", min: 8, html: `
       <p>La secuencia base de instalación, ingreso de SLID, accesos web y lectura de los 4 LEDs está en FTTH-103 (lección HGU, SLID y WiFi 6). Aquí revisamos actualización de firmware, diagnóstico en Toolbox, foto de cierre, función IoT del módem y Voz WiFi.</p>
+      <div data-accesos="instalar_hgu"></div>
       <h3>Factory Reset y actualización de firmware</h3>
       <ul>
         <li>Antes de instalar el HGU realiza siempre un Factory Reset para asegurar un aprovisionamiento correcto y sin errores.</li>
@@ -6034,11 +6035,28 @@ function drawStrands() {
   frame();
 }
 
+// Accesos de los equipos: viven en la base (tabla accesos_equipos), nunca en este archivo.
+let accesosCache = null;
+async function pintarAccesos() {
+  if (!$app.querySelector("[data-accesos]")) return;
+  if (!accesosCache) {
+    const { data, error } = await sb.from("accesos_equipos").select("leccion, para, direccion, usuario, clave").order("orden");
+    if (!error && data && data.length) accesosCache = data;
+  }
+  $app.querySelectorAll("[data-accesos]").forEach(caja => {
+    const filas = (accesosCache || []).filter(f => f.leccion === caja.dataset.accesos && (f.usuario || f.clave));
+    caja.innerHTML = "<h3>Accesos del técnico</h3>" + (filas.length
+      ? filas.map(f => `<div class="spec"><table style="min-width:0"><tr><th colspan="2">${esc(f.para || "")}</th></tr>${[["Dirección", f.direccion], ["Usuario", f.usuario], ["Clave", f.clave]].filter(x => x[1]).map(x => `<tr><td>${x[0]}</td><td class="cmd" style="width:72%">${esc(x[1])}</td></tr>`).join("")}</table></div>`).join("")
+      : "<p>Los accesos no están disponibles por ahora. Pídelos a tu supervisor.</p>");
+  });
+}
+
 function render() {
   const dentro = S.auth === "ok";
   document.body.classList.toggle("locked", !dentro);
   renderWho();
   if (!dentro) {
+    accesosCache = null;
     cancelAnimationFrame(strandsRaf);
     $hero.innerHTML = "";
     $app.classList.toggle("wrap", S.auth === "cargando");
@@ -6063,6 +6081,7 @@ function render() {
   $app.innerHTML = S.view === "curso" ? viewCurso() : S.view === "avance" ? viewAvance() : S.view === "panel" ? viewPanel() : S.view === "evals" ? viewEvals() : S.view === "usuarios" ? viewUsuarios() : S.view === "comunicados" ? viewComunicados() : S.view === "detalle" && S.det ? viewDetalle() : viewCursos();
   if (showHero) drawStrands(); else cancelAnimationFrame(strandsRaf);
   if (typeof aparecerAlBajar === "function") aparecerAlBajar();
+  pintarAccesos();
 }
 
 function go(view) {
