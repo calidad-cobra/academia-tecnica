@@ -16,7 +16,7 @@
   --navy: #003575; --blue: #3c62ac; --bright: #0069c4; --amber: #f0a500;
   --bg: #f2f2f2; --white: #ffffff; --ink: #334155; --muted: #62646e; --line: #d9dbe0; --line-navy: #003575;
   --ok: #1f7a45; --ok-bg: #e2f1e8; --warn: #9a5b00; --warn-bg: #fdf1d8;
-  --f1: #1f5fbf; --f2: #e0701a; --f3: #2c8a45; --f4: #7a4b2a; --f5: #8a8f98; --f6: #b9c0c8; --f7: #c62828; --f8: #2e2e2e; --f9: #d4a017;
+  --f1: #1f5fbf; --f2: #e0701a; --f3: #2c8a45; --f4: #7a4b2a; --f5: #8a8f98; --f6: #b9c0c8; --f7: #c62828; --f8: #2e2e2e; --f9: #d4a017; --f11: #c2185b;
   --font: "Helvetica Neue", "Hanken Grotesk", Helvetica, Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
@@ -531,7 +531,8 @@ const ICONS = {
   iot: '<path d="M2 9.5a14 14 0 0 1 20 0"/><path d="M5.5 13a9 9 0 0 1 13 0"/><path d="M9 16.5a4 4 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/>',
   conectores: '<path d="M2 12h4"/><path d="M6 9.5h3v5H6z"/><path d="M9 8h7v8H9z"/><path d="M16 10h3.5v4H16z"/><path d="M19.5 12H22"/><path d="M12 8v8"/>',
   fusion: '<path d="M2 12h7M15 12h7M12 3v5M12 16v5M10.5 10.5l3 3M13.5 10.5l-3 3"/>',
-  fastconnect: '<path d="M2 12h4"/><path d="M6 8h4v8H6z"/><path d="M10 9.5h3v5h-3z"/><path d="M13 8h6v8h-6z"/><path d="M19 10h3v4h-3z"/>',
+  fastconnect: '<path d="M2 12h4"/><path d="M6 8h4v8H6z"/><path d="M10 9.5h3v5h-3z"/><path d="M13 8h6v8h-6z"/><path d="M19 10h3v4h-3z"/>'
+,
   toolbox: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/><path d="M9.5 7.5h5M9.5 11h5"/>'
 };
 
@@ -4722,6 +4723,232 @@ ip ospf dead-interval 40</code></pre>
   ]
 },
 /*TOOLBOX_FIN*/
+{
+  id: "modems", op: "tigo", code: "EQU-205", complementario: true, color: "--f11", fiber: "Rosa", short: "Módems HGU, extensores, decos y drop",
+  title: "Módems HGU, extensores, decodificadores y drop",
+  summary: "Modelos de HGU y repetidores vigentes, firmware, diagnóstico ONT en Toolbox, función IoT del módem, Voz WiFi, extensores cableados, decodificadores IPTV, drop exterior, reutilización en TOA-Toolbox e instalación interior.",
+  lessons: [
+    { id: "modelos_hgu", title: "1. Los HGU: reconocer cada modelo", min: 6, html: `
+      <p>En terreno te encontrarás con distintos modelos de ONT o HGU (WiFi 5 y WiFi 6) de los fabricantes Askey y Mitrastar. Esta lección muestra el parque vigente y cómo distinguir las versiones sin voz y el HGU WiFi 6 más reciente.</p>
+      <p>Las especificaciones base de puertos, antenas y LEDs del HGU Mitrastar GPT-2841GX2X2v10 están en el curso FTTH-103 (lección HGU, SLID y WiFi 6).</p>
+      <table class="spec">
+        <tr><th>Marca</th><th>Tipo</th><th>Modelo</th><th>Versión actual de firmware</th></tr>
+        <tr><td>Askey</td><td>WiFi5</td><td>RTF-3505VW</td><td>CL_g000_R3505VWCL203_n49</td></tr>
+        <tr><td>Askey</td><td>WiFi5</td><td>RTF-3507VW</td><td>CL_g000_R3507VWCL203_n33</td></tr>
+        <tr><td>Askey</td><td>WiFi5</td><td>RTF-8115VW</td><td>CL_g14.17_RTF_TEF001_V9.18_V014</td></tr>
+        <tr><td>Askey</td><td>WiFi5</td><td>RTF-8115VW-SV</td><td>CL_g14.17_RTF_TEF001_V9.18_V014</td></tr>
+        <tr><td>Askey</td><td>WiFi6</td><td>RTF-6115VW</td><td>CL_g1.7_RTF_TEF003_V1.16_V009</td></tr>
+        <tr><td>Askey</td><td>WiFi6</td><td>RTF-8225VW</td><td>CL_g2.5_RTF_TEF004_V3.11</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi5</td><td>GPT-2541GNAC</td><td>CL_g8.4_100VNP0b46</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi5</td><td>GPT-2741GNAC</td><td>CL_g8.7_110XGF0b20</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi5</td><td>GPT-2741GNAC-SV</td><td>CL_g8.7_110XGF0b20</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi6</td><td>GPT-2742GX4X5v6</td><td>GL_g2.5_100XNT0b23_2</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi6</td><td>GPT-2841GX4X5 - SV</td><td>CL_g2.11_100XNQ0b21</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi6</td><td>GPT-2841GX2X2v10</td><td>GL_g0.0_100AVR0b7</td></tr>
+      </table>
+      <figure><img src="Imagenes/modems/mod_01_tabla_firmware.jpg" alt="Tabla vigente de firmware para 12 ONT y 4 repetidores"><figcaption>Tabla vigente de versiones de firmware para ONT Askey, ONT Mitrastar y repetidores.</figcaption></figure>
+      <h3>Modelos HGU sin voz (versión SV)</h3>
+      <ul>
+        <li>Los modelos Mitrastar Econet GPT-2741GNAC-SV y Askey Econet RTF8115VW-SV están diseñados sin componente electrónico SLIC (chipset de voz) y no incluyen puerta de voz RJ11 hembra en el panel posterior.</li>
+        <li>En el panel frontal no presentan el icono Teléfono ni su indicador luminoso.</li>
+        <li>La etiqueta indica SV (sin voz) y el embalaje junto al HGU llevan un sticker amarillo para Mitrastar y verde para Askey.</li>
+        <li>Están focalizados para servicios Internet naked, DUO (Internet+IPTV) e IPTV naked; en la provisión, ACS reconoce la versión SV y no carga voz.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_03_hgu_sv_panel_posterior.jpg" alt="Panel posterior de HGU sin voz sin puerto RJ11 y vista frontal sin icono de teléfono"><figcaption>HGU versión SV: panel posterior sin puerta de voz RJ11 hembra y panel frontal sin indicador de teléfono.</figcaption></figure>
+      <h3>Nuevo HGU Mitrastar GPT-2841GX2X2v10 WiFi 6</h3>
+      <ul>
+        <li>Este equipo se encuentra configurado para todos los planes de banda ancha y se identifica en la orden como Cód 7528716 Modem WiFi 6 Fibra 2.</li>
+        <li>Su interfaz y configuración son similares a la versión Mitrastar GPT-2841 y cuenta con un desgastador de drop donde debe quedar la reserva.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_02_hgu_wifi6_desgastador.jpg" alt="HGU Mitrastar GPT-2841GX2X2v10 WiFi 6 y vista posterior con desgastador de drop"><figcaption>HGU Mitrastar GPT-2841GX2X2v10 WiFi 6 y ubicación del desgastador de drop para la reserva.</figcaption></figure>
+    ` },
+    { id: "instalar_hgu", title: "2. Instalar y revisar el HGU", min: 8, html: `
+      <p>La secuencia base de instalación, ingreso de SLID, accesos web y lectura de los 4 LEDs está en FTTH-103 (lección HGU, SLID y WiFi 6). Aquí revisamos actualización de firmware, diagnóstico en Toolbox, foto de cierre, función IoT del módem y Voz WiFi.</p>
+      <h3>Factory Reset y actualización de firmware</h3>
+      <ul>
+        <li>Antes de instalar el HGU realiza siempre un Factory Reset para asegurar un aprovisionamiento correcto y sin errores.</li>
+        <li>El Hard Reset elimina configuraciones previas y permite que el equipo se actualice al último firmware disponible; para actualizar el firmware se debe realizar Factory Reset.</li>
+        <li>Si el HGU no se actualiza automáticamente, contacta al soporte técnico para obtener la última versión del firmware.</li>
+        <li>Para el Mitrastar GPT-2841GX2X2v10 la versión vigente de firmware es GL_g0.0_100AVR0b7.</li>
+      </ul>
+      <h3>Diagnóstico ONT en Toolbox antes de cambiar el equipo</h3>
+      <p>El diagnosticador ONT Toolbox entrega en aproximadamente 60 segundos el estado de configuración del equipo sin acceder a su interfaz, evitando cambios innecesarios. Evalúa potencia de fibra óptica (Tx y Rx), estado de servicios contratados (VLAN), configuraciones del dispositivo y equipos conectados a WiFi (2,4 GHz y 5 GHz).</p>
+      <table class="spec">
+        <tr><th>Estado</th><th>Significado</th></tr>
+        <tr><td>Verde</td><td>Funcionamiento correcto</td></tr>
+        <tr><td>Amarillo</td><td>Estado informativo</td></tr>
+        <tr><td>Rojo</td><td>Condición defectuosa que requiere corrección</td></tr>
+      </table>
+      <ol>
+        <li>Ingresa a Toolbox, elige SI si el cliente puede recibir y presiona SIGUIENTE.</li>
+        <li>Elige SI si el defecto está en la red interior del domicilio y presiona SIGUIENTE.</li>
+        <li>Lee la pantalla informativa del diagnosticador, presiona SIGUIENTE e ingresa la password ubicada debajo del módem.</li>
+        <li>Revisa los resultados del semáforo: si hay parámetros en rojo, aplica las sugerencias, presiona ACEPTAR y vuelve a consultar hasta resolver todos los puntos NO OK.</li>
+        <li>Solo cuando todos los parámetros quedan en estado óptimo puedes continuar el flujo y responder si se cambió la ONT.</li>
+      </ol>
+      <figure><img src="Imagenes/modems/mod_04_diagnostico_sugerencias.jpg" alt="Recuadro de sugerencias del diagnosticador ONT en Toolbox"><figcaption>Recuadro de sugerencias en Toolbox: limpieza con One-Click, Factory Reset si hay inconsistencia y respaldo de usuario y clave WiFi.</figcaption></figure>
+      <div class="tip"><strong>Cuándo se mantiene el cambio físico:</strong> si el equipo no enciende, tiene defecto en cobertura WiFi, daño físico o puertos defectuosos, o tras agotar las opciones de diagnóstico de configuración y físico. Si ejecutas Factory Reset, toma nota de los valores de usuario y clave WiFi entregados para reponer los nombres de red.</div>
+      <h3>Ubicación y foto obligatoria al cierre</h3>
+      <ul>
+        <li>Ubica el router WiFi 6 en una posición elevada y despejada; evita lugares tapados o cerrados y cercanía con microondas.</li>
+        <li>Al momento del cierre, las fotos de ubicación del HGU deben evidenciar el entorno en el cual se instaló, de lo contrario procede multa por falta al procedimiento de cierre.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_06_foto_cierre_hgu.jpg" alt="Ejemplos correctos e incorrectos de foto de ubicación del HGU al cierre"><figcaption>Foto al cierre de la actividad: mostrar el entorno completo donde quedó instalado el HGU (izquierda) y evitar tomas demasiado cerradas (derecha).</figcaption></figure>
+      <h3>Función «Instalación de dispositivos IoT» del módem WiFi 6</h3>
+      <p>Disponible en los modelos Askey RTF-8225VW, Mitrastar GPT-2742GX4X5v6 y Mitrastar GPT-2841GX2X2v10 para facilitar la asociación de dispositivos inteligentes en el hogar.</p>
+      <ul>
+        <li>Se activa ingresando al menú nivel usuario del HGU con las credenciales de la etiqueta del equipo e indicando el tiempo de asociación: 10 minutos por defecto, configurable de 1 a 30 minutos.</li>
+        <li>Mientras está activa, la red de 5 GHz queda deshabilitada y el LED WiFi+ se apaga y enciende cada 2 segundos.</li>
+        <li>Se puede detener durante el proceso; al finalizar, el LED WiFi+ vuelve a azul fijo.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_05_funcion_iot_menu.jpg" alt="Panel Instalación de dispositivos IoT en el menú nivel usuario del HGU WiFi 6"><figcaption>Opción Instalación de dispositivos IoT en el menú nivel usuario: define el tiempo (máximo 30 minutos) y presiona Activar.</figcaption></figure>
+      <h3>Voz WiFi (VoWiFi) para orientar al cliente</h3>
+      <p>Permite realizar y recibir llamadas desde el celular a través de una red WiFi, sin aplicaciones ni costo adicional, incluso donde la cobertura móvil no existe o es inestable. Requiere un smartphone compatible con la última versión de software Android o iOS conectado a WiFi.</p>
+      <ul>
+        <li><strong>iPhone:</strong> Configuración, Red celular, Llamadas por Wi-Fi, activa En este iPhone y presiona Activar.</li>
+        <li><strong>Android:</strong> Configuración o Ajustes, Conexiones y activa Llamada Wi-Fi.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_07_vowifi_activacion.jpg" alt="Pasos para activar Llamadas por Wi-Fi en iPhone y Android"><figcaption>Activación de Voz WiFi (VoWiFi) en teléfonos iPhone y Android.</figcaption></figure>
+    ` },
+    { id: "extensores", title: "3. Extensores", min: 6, html: `
+      <p>Los repetidores amplían la cobertura WiFi del domicilio. En esta operación el repetidor va siempre cableado al módem. El paso a paso en la aplicación para tramitar una Variación Comercial está en TBX-201 (lección 07.2).</p>
+      <h3>Modelos vigentes y compatibilidad exclusiva con HGU WiFi 6</h3>
+      <table class="spec">
+        <tr><th>Marca</th><th>Tipo</th><th>Modelo</th><th>Versión actual de firmware</th></tr>
+        <tr><td>Askey</td><td>WiFi5</td><td>RG3110W</td><td>GL_g8.8_RG3110W0.6.9</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi6</td><td>HGW-500SN2A4 - Qv3</td><td>GL_g8.6_100WZA0b26</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi6</td><td>HGW - 500IX4X8 - Qv5</td><td>GL_g2.8_100XPA0b11</td></tr>
+        <tr><td>Mitrastar</td><td>WiFi6</td><td>HGW500IX4X4-Mv3 (BP3)</td><td>GL_g1.16_100XPD0b17</td></tr>
+      </table>
+      <ul>
+        <li>El HGU Mitrastar GPT-2841GX2X2v10 WiFi 6 trabaja exclusivamente con el extensor Mitrastar BP3 WiFi 6 (HGW-500I4X4-Mv3 / HGW500IX4X4-Mv3). El repetidor cilíndrico blanco anterior no es compatible en ningún modo (AP ni REP).</li>
+        <li>En las órdenes de trabajo el Repetidor WiFi 6 se identifica con el código 7633275.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_08_compatibilidad_bp3.jpg" alt="Compatibilidad exclusiva del HGU Mitrastar WiFi 6 con el extensor BP3"><figcaption>Compatibilidad del HGU WiFi 6 Mitrastar: solo trabaja con el extensor BP3 negro; el repetidor blanco no funciona en ningún modo (AP, REP).</figcaption></figure>
+      <h3>Planes con repetidor gratis y Variación Comercial por Toolbox</h3>
+      <ul>
+        <li>Los planes Hogar Fibra Giga 940 Megas naked y Dúo Fibra Giga + TV Pro incluyen un Repetidor WiFi 6 (BP3) gratis.</li>
+        <li>El repetidor no viene incluido en la orden: tras la evaluación técnica, si es necesario, solicita la Variación Comercial por Toolbox.</li>
+        <li>Toda Variación Comercial (alta o baja de repetidor) en Altas o Reparaciones debe realizarse por Toolbox; no llames a plataforma, que atiende solo en contingencias.</li>
+        <li>Para que la Variación Comercial sea efectiva, la petición de Alta que la originó debe completarse en TOA desde Toolbox; si se finaliza directamente en TOA o la autoriza un tercero, no se podrá emitir.</li>
+      </ul>
+      <h3>Evaluación, ubicación, cableado, pruebas y cierre</h3>
+      <ul>
+        <li>Mide la cobertura inicial con una app de análisis WiFi (NetSpot, WiFi Analyzer o Ekahau) para detectar zonas con señal débil (menor a -65 dBm), fuentes de interferencia (paredes gruesas, espejos, electrodomésticos, Bluetooth, microondas) y congestión de canales.</li>
+        <li>Ubica el repetidor en un punto intermedio hacia la zona sin cobertura, evitando esquinas, muebles cerrados o fuentes de interferencia, y conéctalo a una toma de corriente estable.</li>
+        <li>El repetidor va conectado por cable Ethernet al HGU; los puertos LAN del HGU tienen prioridad para decodificadores y repetidor. Mantén el mismo SSID del HGU WiFi 6.</li>
+        <li>Verifica después de instalar que la señal mejoró, mide velocidad con Speedtest en distintos puntos, comprueba latencia y estabilidad en streaming o videollamadas y realiza la prueba de roaming desplazándote entre el router y el repetidor.</li>
+        <li>Valida con el cliente explicando la ubicación y buenas prácticas, y registra en la orden de trabajo la ubicación del repetidor, nivel de señal antes y después, observaciones y confirmación del cliente.</li>
+      </ul>
+      <h3>Verificación de señal RSSI en la web del BasePort</h3>
+      <p>Para comprobar la potencia de cualquier equipo conectado al repetidor, ingresa a la web del HGU (192.168.1.1), entra a Menú, Red local, Mapa de red local y obtén la IP real del BasePort. Luego entra a esa IP con las credenciales de su base, abre Configuración Avanzada, WiFi o WiFi Plus (5 GHz para decodificadores Proteus) y pulsa EDITAR para revisar el RSSI (mínimo -65 dBm).</p>
+    ` },
+    { id: "decodificadores", title: "4. Decodificadores", min: 6, html: `
+      <p>Los decodificadores IPTV (Zapper / STB) pueden conectarse por cable UTP o por red WiFi de 5 GHz, pero la regla operativa prioriza siempre el cableado Ethernet.</p>
+      <h3>Regla de conexión y cableado UTP</h3>
+      <ul>
+        <li>Los decodificadores van por cable Ethernet al HGU, y los puertos LAN del HGU tienen prioridad para decodificadores y repetidor.</li>
+        <li>Se usa WiFi 5 GHz solo si faltan puertos disponibles o si el cliente lo solicita y firma la carta de renuncia a la responsabilidad, con un máximo de dos decodificadores por WiFi y nunca cuando la instalación es de un solo decodificador.</li>
+        <li>El cable de red UTP debe ser categoría 5e o superior, con conector RJ45 armado bajo norma T568A.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_09_escenarios_decos_utp.jpg" alt="Escenario de decodificadores conectados por cable UTP al HGU"><figcaption>Conexión prioritaria por cable UTP directo a los puertos LAN del HGU.</figcaption></figure>
+      <figure><img src="Imagenes/modems/mod_10_escenario_mixto_ap.jpg" alt="Escenario mixto con HGU, decodificadores por UTP y repetidor cableado"><figcaption>Escenario mixto con decodificadores cableados y repetidor (AP) conectado por cable UTP al HGU.</figcaption></figure>
+      <figure><img src="Imagenes/modems/mod_12_norma_t568a.jpg" alt="Esquema de pines norma T568A para cable UTP RJ45"><figcaption>Código de colores para conector RJ45: utiliza norma T568A en cable UTP categoría 5e o superior.</figcaption></figure>
+      <h3>Señal mínima RSSI y medición</h3>
+      <ul>
+        <li>Cuando se instala un decodificador adicional por WiFi 5 GHz, el decodificador no se activa con niveles RSSI inferiores a -65 dBm.</li>
+        <li>Guíate por el semáforo de señal: verde (mayor a -65 dBm), amarillo (-65 dBm) y rojo (inferior a -65 dBm). Mide con InSSIDer en Windows o WiFi Analyzer en Android.</li>
+        <li>En decodificadores Proteus, para ubicar su MAC e IP WiFi entra al menú del decodificador, Mi Cuenta, General y Sistema.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_11_semaforo_rssi.jpg" alt="Semáforo de potencia RSSI y medición con WiFi Analyzer"><figcaption>Semáforo RSSI para decodificador WiFi 5 GHz y medición con WiFi Analyzer.</figcaption></figure>
+      <h3>Uso de switch de 5 puertos</h3>
+      <ul>
+        <li>El switch TP-Link de 5 puertas Giga Ethernet es compatible con IPTV y permite ampliar puertos para equipos del cliente (ATA, consolas, cámaras), privilegiando siempre conectar los equipos del operador directo al HGU.</li>
+        <li>Se utiliza solo por falta de puertos Ethernet en el router o falta de decodificadores WiFi; se solicita directamente al supervisor, tiene costo para el cliente y requiere su consentimiento y una variación comercial.</li>
+      </ul>
+      <h3>Hard reset del decodificador Arris VIP5342W</h3>
+      <figure><img src="Imagenes/modems/mod_13_arris_vip5342w.jpg" alt="Vista frontal y panel trasero del decodificador Arris VIP5342W"><figcaption>Decodificador IPTV Arris VIP5342W (vista frontal y panel posterior).</figcaption></figure>
+      <ol>
+        <li>Con el decodificador apagado, presiona y mantén el botón Reset.</li>
+        <li>Enciende el decodificador desde el botón ON/OFF.</li>
+        <li>Cuando comiencen a parpadear los LED frontales en color rojo, suelta el botón Reset y presiónalo pausadamente 5 veces.</li>
+        <li>Presiona y mantén el botón menú del mando a distancia.</li>
+        <li>En la interfaz de bootloader (pantalla azul), ve con el mando a Reset de fábrica, presiona OK y luego SI.</li>
+        <li>Selecciona la pestaña superior WiFi y luego restaurar valores.</li>
+        <li>En la pestaña superior salir, selecciona guardar y reiniciar.</li>
+      </ol>
+    ` },
+    { id: "drop_exterior", title: "5. Drop: instalación exterior", min: 5, html: `
+      <p>Las reservas exteriores en fachada, piece rack y shaft están detalladas en FTTH-103 (lección Instalación en el domicilio) y el armado de conectores en CON-202 y CON-204. Aquí se resumen las reglas obligatorias del tendido exterior del drop.</p>
+      <h3>Normas obligatorias del drop exterior</h3>
+      <ul>
+        <li>La instalación de la amarra rotuladora o tazo es obligatoria tanto en FTTH como en FTTA.</li>
+        <li>Las tapas del drop y de la CTO deben quedar unidas.</li>
+        <li>Si no existe planchuela se debe instalar una; está prohibido utilizar planchuelas de otra empresa.</li>
+        <li>El cable drop no se repara: ante daño o corte se reemplaza en su totalidad.</li>
+        <li>Al instalar el cable drop respeta siempre un radio de curvatura mínimo de 2 cm.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_14_drop_exterior_ejemplos.jpg" alt="Ejemplos correctos e incorrectos de fijación exterior de cable drop"><figcaption>Instalación exterior de drop: ejemplo correcto con planchuela y sujeción ordenada (izquierda) frente a instalaciones fuera de norma (centro y derecha).</figcaption></figure>
+      <h3>Enrolamiento NFC y reservas</h3>
+      <ul>
+        <li>Utiliza la tecnología NFC a través de la aplicación Toolbox para enrolar, identificar y actualizar datos de la instalación o reparación de fibra óptica.</li>
+        <li>Antes de ingresar al domicilio (fachada o piece rack en FTTH, o shaft tras la CDOI en FTTA) deja una reserva de 2 metros conformada en 4 vueltas para futuras mantenciones.</li>
+      </ul>
+    ` },
+    { id: "drop_reutilizacion", title: "6. Drop: reutilización", min: 7, html: `
+      <p>Antes de reutilizar un cable drop existente, preconectorizado o cable interior en edificio, verifica su estado físico, reservas y pérdida óptica. Luego registra obligatoriamente la decisión en TOA-Toolbox.</p>
+      <h3>Cuándo NO reutilizar el cable óptico</h3>
+      <table class="spec">
+        <tr><th>Tipo de tendido</th><th>Condiciones que impiden reutilizar</th><th>Pérdida máxima admitida</th></tr>
+        <tr><td>Drop existente (aéreo, fachada o subterráneo)</td><td>Sin reserva de fibra en bandeja de CTO o sin reserva de drop al ingreso de la CTO; daño visible en cubierta (polímero); uniones; sin soporte de drop; curvatura menor a 7,5 mm o ángulo menor a 90°; contacto con superficies filosas o angulares.</td><td>Hasta 1 dB entre CTO y roseta (no reutilizar si es mayor a 1 dB)</td></tr>
+        <tr><td>Drop preconectorizado existente</td><td>Mismos criterios de reserva al ingreso de la CTO, cubierta, uniones, soporte, curvaturas y superficies filosas, más daño visible en conector bayoneta u OptiTap.</td><td>Hasta 2 dB entre CTO y roseta (no reutilizar si es mayor a 2 dB)</td></tr>
+        <tr><td>Cable óptico interior (CDOI)</td><td>Sin reserva en bandeja de CDOI por fusión o sin reserva al ingreso de la CDOI; daño visible en polímero; uniones en shaft o cajas de derivación; curvatura menor a 7,5 mm o ángulo menor a 90°; contacto con superficies filosas.</td><td>Hasta 2 dB entre CDOI y roseta (no reutilizar si es mayor a 2 dB)</td></tr>
+      </table>
+      <div class="tip"><strong>Rotulación y curvatura:</strong> si el drop reutilizado ya tiene rótulo, sobrescribe o cambia el TAG (tazo) para su nueva escritura. Recuerda que al instalar un drop nuevo se respeta un radio mínimo de 2 cm, mientras que una curvatura menor a 7,5 mm es motivo para no reutilizar un drop existente.</div>
+      <h3>Registro obligatorio «Reutiliza DROP» en TOA-Toolbox</h3>
+      <ol>
+        <li>Una vez iniciada la actividad, presiona el botón Reutiliza DROP en la parte superior para abrir la ventana Reutilización de DROP.</li>
+        <li>El campo es obligatorio: debes elegir SI o NO. Si queda vacío, el sistema muestra Fallo de validación y no habilita el botón de precierre.</li>
+        <li>Si seleccionas NO (no reutiliza), el sistema habilita el precierre y Completado, y solicita registrar la instalación de DROP y el material requerido para rebajarlo del sistema.</li>
+        <li>Si seleccionas SI (reutiliza), el sistema habilita el precierre y Completado sin solicitar la instalación de DROP ni su material, y no necesitas registrarlo como instalado en TOA-Toolbox.</li>
+        <li>En toda petición gestionada como quiebre (No realizado, Cancelación o Suspensión en TOA), la respuesta a Reutiliza DROP debe ser NO.</li>
+      </ol>
+      <figure><img src="Imagenes/modems/mod_15_reutiliza_drop_inicio.jpg" alt="Ventana Reutiliza DROP con opciones obligatorias SI y NO"><figcaption>Campo obligatorio Reutiliza DROP: selecciona SI o NO para habilitar el precierre.</figcaption></figure>
+      <figure><img src="Imagenes/modems/mod_16_reutiliza_drop_no.jpg" alt="Validación de precierre cuando se selecciona NO reutilizar drop"><figcaption>Con NO reutiliza: el sistema exige registrar la instalación del drop y el material requerido.</figcaption></figure>
+      <figure><img src="Imagenes/modems/mod_17_reutiliza_drop_si.jpg" alt="Validación de precierre cuando se selecciona SI reutilizar drop"><figcaption>Con SI reutiliza: el sistema permite completar la actividad sin solicitar rebaja de drop.</figcaption></figure>
+    ` },
+    { id: "instalacion_interior", title: "7. Instalación interior", min: 6, html: `
+      <p>Al ingresar el servicio al domicilio debes cuidar la protección del cable en cruces de muro, verificar las tomas eléctricas antes de conectar equipos y respetar las distancias de fijación. El paso a paso completo sin roseta y la reutilización de roseta/jumper están en FTTH-103 (lección Instalación en el domicilio).</p>
+      <h3>Pasa muros en cada cruce de pared</h3>
+      <ul>
+        <li>Cada vez que se atraviesa una pared debe existir pasa muros en ambos lados del agujero para dar terminación y proteger la cubierta del cable drop óptico o cable UTP.</li>
+        <li>Asegura que el pasa muro quede firme y no se mueva de la pared.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_18_pasa_muros.jpg" alt="Instalación correcta de pasa muros en ambos lados del cruce de pared"><figcaption>Uso obligatorio de pasa muros en ambos lados de cada perforación de pared.</figcaption></figure>
+      <h3>Verificación eléctrica con multi-tester</h3>
+      <p>Antes de energizar el equipamiento, mide las tomas de corriente del domicilio con multi-tester:</p>
+      <table class="spec">
+        <tr><th>Condición medida</th><th>Acción operativa</th></tr>
+        <tr><td>Valores idóneos</td><td>Fase-Neutro 220 V · Fase-Tierra 220 V · Neutro-Tierra 0 V (máximo permitido 2 Vac)</td></tr>
+        <tr><td>Voltaje menor a 203,5 V</td><td>Se puede instalar el servicio, aunque a futuro puede generar inconvenientes en los equipos</td></tr>
+        <tr><td>Voltaje mayor a 236,5 V</td><td>No se puede instalar ningún equipo en esas condiciones</td></tr>
+        <tr><td>Neutro-Tierra mayor a 2 V</td><td>No se recomienda instalar equipamiento</td></tr>
+        <tr><td>Domicilio sin tierra de protección</td><td>No se debe instalar ningún equipo</td></tr>
+      </table>
+      <figure><img src="Imagenes/modems/mod_19_multitester_voltaje.jpg" alt="Medición de voltaje en toma eléctrica domiciliaria con multi-tester"><figcaption>Verificación de voltaje en la toma de corriente con multi-tester antes de instalar equipos.</figcaption></figure>
+      <h3>Fijaciones interiores e instalación sin roseta</h3>
+      <ul>
+        <li>La instalación se efectúa desde el exterior hacia el interior, cuidando la armonía y estética del domicilio.</li>
+        <li>Las fijaciones interiores van cada 40 cm y a 2 cm de los vértices en cambios de dirección, usando clavos con aislación o corchetes tipo U. Si no existen guardapolvos, el cable óptico interior queda a 10 cm del suelo. En bandejas plásticas tipo Legrand, cierra correctamente la tapa al terminar.</li>
+        <li>Se instala sin roseta óptica, salvo que ya exista una roseta y jumper en buen estado en el domicilio.</li>
+        <li>Sin roseta: deja 2 vueltas de reserva (10 a 15 cm de diámetro) en el cambio de sentido horizontal-vertical, última fijación a 30 cm de altura con 2 clavos aislados de 5 mm o 2 corchetes tipo U, y 1,5 metros de drop libre para armar el conector SC/APC.</li>
+      </ul>
+      <figure><img src="Imagenes/modems/mod_20_fijaciones_40cm.jpg" alt="Diagrama de distancias de fijación interior cada 40 cm y 2 cm en vértices"><figcaption>Distancias de fijación interior: cada 40 cm en tramos rectos y a 2 cm de cada vértice.</figcaption></figure>
+      <figure><img src="Imagenes/modems/mod_21_corchetes_reserva_sin_roseta.jpg" alt="Vista final de instalación sin roseta con reserva de 2 vueltas a 30 cm y corchetes tipo U"><figcaption>Terminación sin roseta: reserva de 2 vueltas (10 a 15 cm), altura de 30 cm y sujeción con corchetes tipo U.</figcaption></figure>
+      <div class="tip"><strong>Mapa de calor (WiFi Design):</strong> el procedimiento completo está en TBX-201 (lección 03.1). Comienza el primer punto a menos de 1 metro del módem (preferentemente en 5 GHz) y marca al menos 3 puntos en las habitaciones donde el cliente requiere cobertura.</div>
+    ` }
+  ]
+}
 ];
 /* Glosario general de la Academia (usuario, 28-10-2026). Un término por línea y en orden alfabético por "t".
    t: término (sigla con su nombre entre paréntesis) · que: qué es, en simple · ej: ejemplo en terreno · c: id de los cursos donde se usa.
