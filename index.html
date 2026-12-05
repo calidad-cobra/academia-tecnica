@@ -120,6 +120,21 @@ nav.tabs button[aria-current="page"] { color: var(--navy); border-bottom-color: 
 .tile .anillo { background: var(--white); z-index: 1 }
 .tile .anillo.done { background: var(--navy) }
 .tile .anillo.done > svg:not(.arc) { stroke: #ffffff }
+.capsulas { margin-top: 28px; background: var(--white); padding: 30px 24px 32px }
+.capsulas .sec-title { margin-top: 0 }
+.caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px }
+.cap { display: flex; flex-direction: column; text-align: left; padding: 0; background: var(--white); border: 1px solid var(--line); border-top: 2px solid var(--amber); cursor: pointer; min-width: 0 }
+.cap:hover { box-shadow: 0 10px 28px rgba(0, 31, 77, .14) }
+.cap-img { position: relative; display: block; aspect-ratio: 8 / 3; background: #071a55; overflow: hidden }
+.cap-img img { width: 100%; height: 100%; object-fit: cover; display: block }
+.cap-img i { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%; background: var(--amber) }
+.cap-img i::after { content: ""; position: absolute; left: 16px; top: 12px; border-left: 13px solid #071a55; border-block: 8px solid transparent }
+.cap-txt { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px }
+.cap-txt em { font: 500 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-style: normal }
+.cap-txt strong { color: var(--navy); font-size: 18px; font-weight: 500; line-height: 1.25 }
+.cap-txt span { font-size: 13.5px; line-height: 1.45; color: var(--muted) }
+.cap-txt small { font: 500 11px/1 var(--mono); color: var(--muted); margin-top: 4px }
+.cap-txt small.ok { color: #1f7a45 }
 .tiles .rot { display: flex; align-items: center; gap: 14px; max-width: 980px; margin: 22px auto 16px; padding-inline: 24px }
 .tiles .rot::before, .tiles .rot::after { content: ""; flex: 1; height: 1px; background: var(--line) }
 .tiles .rot em { font: 500 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-style: normal; text-align: center }
@@ -904,9 +919,7 @@ const TODOS_LOS_CURSOS = [
         <text x="532" y="146" text-anchor="end" font-size="14" fill="#334155">−1,4 dB · fusiones,</text><text x="532" y="162" text-anchor="end" font-size="14" fill="#334155">conector y jumper</text>
         <text x="540" y="256" text-anchor="middle" font-size="15" font-weight="700" fill="#003575">HGU −23,4 dBm ✓</text>
       </svg><figcaption>El ejemplo de la tabla, paso a paso: los splitters son la mayor pérdida del recorrido.</figcaption></figure>
-      <div class="tip">Potencia obligatoria en terreno (Power Meter, 1490 nm): en la <strong>CTO y en la CDOI, entre −18 y −24 dBm</strong>. <strong>En el domicilio</strong> (entrada óptica de la HGU), <strong>hasta −26 dBm</strong> como máximo. Entre la CTO y el conector que va a la HGU u ONT no se pueden perder <strong>más de 2 dB</strong>. Si no cumple, limpia los conectores con One-Click, verifica curvaturas cerradas y revisa fusiones antes de conectar el equipo.</div>
-      <p><strong>Video de apoyo: cuida la fibra, limpia siempre (5 minutos)</strong></p>
-      <div class="video"><iframe src="https://player.vimeo.com/video/1252972936?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Video: cuida la fibra, limpia siempre" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` },
+      <div class="tip">Potencia obligatoria en terreno (Power Meter, 1490 nm): en la <strong>CTO y en la CDOI, entre −18 y −24 dBm</strong>. <strong>En el domicilio</strong> (entrada óptica de la HGU), <strong>hasta −26 dBm</strong> como máximo. Entre la CTO y el conector que va a la HGU u ONT no se pueden perder <strong>más de 2 dB</strong>. Si no cumple, limpia los conectores con One-Click, verifica curvaturas cerradas y revisa fusiones antes de conectar el equipo.</div>` },
     { id: "herramientas", title: "Instrumentos y herramientas", min: 8, html: `
       <div class="spec"><table><tr><th>Instrumento de medición</th><th>Longitud de onda</th><th>Función técnica en terreno</th></tr>
       <tr><td>Power Meter óptico</td><td>1490 nm</td><td>Mide la potencia óptica en dBm. En el domicilio se mide la bajada calibrando siempre el equipo en 1490 nm</td></tr>
@@ -4985,7 +4998,27 @@ ip ospf dead-interval 40</code></pre>
       <div class="tip"><strong>Mapa de calor (WiFi Design):</strong> el procedimiento completo está en TBX-201 (lección 03.1). Comienza el primer punto a menos de 1 metro del módem (preferentemente en 5 GHz) y marca al menos 3 puntos en las habitaciones donde el cliente requiere cobertura.</div>
     ` }
   ]
-}
+},
+  {
+  id: "caplimpieza", op: "tigo", code: "CAP-01", capsula: true, color: "--f2", fiber: "Naranja", short: "Limpieza de fibra",
+  portada: "Imagenes/capsulas/limpieza.jpg",
+  title: "Cuida la fibra, limpia siempre",
+  summary: "Limpieza de conectores con One-Click, tapas, herramientas, SC/APC y SC/UPC, curvas y potencias.",
+  lessons: [
+    { id: "video", title: "Video y lo que no se te puede olvidar", min: 6, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1252972936?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Video: cuida la fibra, limpia siempre" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>Limpia con <strong>One-Click</strong> el conector y el puerto antes de conectar, aunque vengan sellados. Cuida las tapas del One-Click.</li>
+        <li>La <strong>tapa protectora</strong> se retira solo al final, justo antes de conectar.</li>
+        <li><strong>No soples</strong> la fibra ni las herramientas: usa brocha. No toques la cuchilla de la cortadora.</li>
+        <li><strong>Verde con verde:</strong> nunca unas un SC/APC con un SC/UPC.</li>
+        <li>No dobles ni cierres la fibra: curvas amplias, radio mínimo de 2 cm.</li>
+      </ul>
+      <div class="spec"><table><tr><th>Dónde mides (1490 nm)</th><th>Límite</th></tr>
+      <tr><td>CTO y CDOI</td><td class="n">−18 a −24 dBm</td></tr>
+      <tr><td>Domicilio (conector a la HGU u ONT)</td><td class="n">hasta −26 dBm</td></tr>
+      <tr><td>Pérdida entre la CTO y el domicilio</td><td class="n">máximo 2 dB</td></tr></table></div>` }
+  ] }
 ];
 /* Glosario general de la Academia (usuario, 28-10-2026). Un término por línea y en orden alfabético por "t".
    t: término (sigla con su nombre entre paréntesis) · que: qué es, en simple · ej: ejemplo en terreno · c: id de los cursos donde se usa.
@@ -5142,8 +5175,11 @@ const opNombre = op => OPERACIONES[op] || "—";
 let COURSES = TODOS_LOS_CURSOS;
 // Cursos complementarios (complementario: true): OBLIGATORIOS (usuario, 22-10-2026). Se muestran en su propia sección,
 // fuera de la ruta base, pero cuentan en el avance, los aprobados, "ruta completa" y el panel.
-const ruta = (cs = COURSES) => cs.filter(c => !c.complementario);
+const ruta = (cs = COURSES) => cs.filter(c => !c.complementario && !c.capsula);
 const complementarios = (cs = COURSES) => cs.filter(c => c.complementario);
+// Cápsulas (usuario, 05-12-2026): video corto con prueba corta, en su propia sección; no suman al avance de la ruta.
+const capsulas = (cs = COURSES) => cs.filter(c => c.capsula);
+const cursos = (cs = COURSES) => cs.filter(c => !c.capsula);
 const PASS = 0.8;
 const LOGO = document.getElementById("logo").src;
 document.getElementById("foot-logo").src = LOGO;
@@ -5183,7 +5219,7 @@ const $app = document.getElementById("app");
 const $hero = document.getElementById("hero-slot");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const course = id => TODOS_LOS_CURSOS.find(c => c.id === id);
-const mins = c => c.lessons.reduce((a, l) => a + (l.min || 0), 0) + 8;
+const mins = c => c.lessons.reduce((a, l) => a + (l.min || 0), 0) + (c.capsula ? 4 : 8);
 const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;
 
 function courseStats(p, c) {
@@ -5193,8 +5229,8 @@ function courseStats(p, c) {
   const pct = c.sinEvaluacion ? Math.round((done / c.lessons.length) * 100) : Math.round(((done + (passed ? 1 : 0)) / (c.lessons.length + 1)) * 100);
   return { done, total: c.lessons.length, passed, best: q?.best ?? null, pct, at: q?.at };
 }
-function overall(p, cursos = COURSES) {
-  const s = cursos.map(c => courseStats(p, c));
+function overall(p, lista = COURSES) {
+  const s = cursos(lista).map(c => courseStats(p, c));
   return { pct: Math.round(s.reduce((a, x) => a + x.pct, 0) / s.length), certs: s.filter(x => x.passed).length,
     lessons: s.reduce((a, x) => a + x.done, 0), totalLessons: s.reduce((a, x) => a + x.total, 0) };
 }
@@ -5262,8 +5298,8 @@ function heroHTML() {
         </div>
         <dl class="kv">
           <div><dt>Lecciones</dt><dd>${o.lessons}/${o.totalLessons}</dd></div>
-          <div><dt>Aprobados</dt><dd>${o.certs}/${COURSES.length}</dd></div>
-          <div><dt>Tiempo de estudio</dt><dd>${(COURSES.reduce((a, c) => a + mins(c), 0) / 60).toFixed(1).replace(".", ",")} h</dd></div>
+          <div><dt>Aprobados</dt><dd>${o.certs}/${cursos().length}</dd></div>
+          <div><dt>Tiempo de estudio</dt><dd>${(cursos().reduce((a, c) => a + mins(c), 0) / 60).toFixed(1).replace(".", ",")} h</dd></div>
         </dl>
       </div>    </div>
   </section>`;
@@ -5281,8 +5317,23 @@ function viewCursos() {
         <div class="fila comp">${complementarios().map(c => tileCurso(c, 0, nx && nx.c.id === c.id)).join("")}</div>` : ""}
       </nav>
     </section>
+    ${seccionCapsulas()}
     ${botonGlosario()}
   </div>`;
+}
+
+function seccionCapsulas() {
+  if (!capsulas().length) return "";
+  return `<section class="capsulas" aria-label="Videocápsulas">
+      <div class="sec-title"><h2><b>Videocápsulas</b></h2><p>Un video breve y una prueba corta</p></div>
+      <div class="caps">${capsulas().map(c => { const st = courseStats(S.progress, c); return `
+        <button class="cap" data-open="${c.id}" title="${esc(c.summary)}">
+          <span class="cap-img"><img src="${c.portada}" alt="" loading="lazy"><i aria-hidden="true"></i></span>
+          <span class="cap-txt"><em>${c.code} · ${mins(c)} min</em><strong>${esc(c.title)}</strong><span>${esc(c.summary)}</span>
+          <small class="${st.passed ? "ok" : ""}">${st.passed ? "✓ Aprobada" : st.done ? "Falta la prueba" : "Sin ver"}</small></span>
+        </button>`; }).join("")}
+      </div>
+    </section>`;
 }
 
 // Curso de la franja: ícono dentro de un anillo que se llena con el avance; orden = paso en la ruta (0 en complementarios),
@@ -5299,16 +5350,16 @@ function viewCurso() {
   const st = courseStats(S.progress, c);
   const doneSet = new Set(S.progress.lessons[c.id] || []);
   const isQuiz = S.step === c.lessons.length && !c.sinEvaluacion;
-  const selTemas = c.modulos ? `<div class="selcur"><label for="selcur">Contenido del curso</label><select id="selcur" data-selcur>${c.modulos.map(([ini, nom], k) => { const fin = k + 1 < c.modulos.length ? c.modulos[k + 1][0] : c.lessons.length; return `<optgroup label="${esc(nom)}">${c.lessons.slice(ini, fin).map((l, o) => `<option value="${ini + o}" ${S.step === ini + o ? "selected" : ""}>${doneSet.has(l.id) ? "✓ " : ""}${esc(l.title)} · ${l.min} min</option>`).join("")}</optgroup>`; }).join("")}</select></div>` : "";
-  const toc = `<p class="eyebrow">Contenido del curso</p>` + c.lessons.map((l, i) => { const d = doneSet.has(l.id), cur = S.step === i; return `
+  const selTemas = c.modulos ? `<div class="selcur"><label for="selcur">Contenido ${c.capsula ? "de la videocápsula" : "del curso"}</label><select id="selcur" data-selcur>${c.modulos.map(([ini, nom], k) => { const fin = k + 1 < c.modulos.length ? c.modulos[k + 1][0] : c.lessons.length; return `<optgroup label="${esc(nom)}">${c.lessons.slice(ini, fin).map((l, o) => `<option value="${ini + o}" ${S.step === ini + o ? "selected" : ""}>${doneSet.has(l.id) ? "✓ " : ""}${esc(l.title)} · ${l.min} min</option>`).join("")}</optgroup>`; }).join("")}</select></div>` : "";
+  const toc = `<p class="eyebrow">Contenido ${c.capsula ? "de la videocápsula" : "del curso"}</p>` + c.lessons.map((l, i) => { const d = doneSet.has(l.id), cur = S.step === i; return `
     <button data-step="${i}" aria-current="${cur}"><span class="dot ${d ? "done" : cur ? "cur" : ""}">${d ? "✓" : i + 1}</span><span>${esc(l.title)}<small>${l.min} min</small></span></button>`; }).join("")
-    + (c.sinEvaluacion ? "" : `<button data-step="${c.lessons.length}" aria-current="${isQuiz}"><span class="dot ${st.passed ? "done" : isQuiz ? "cur" : ""}">${st.passed ? "✓" : "?"}</span><span>Evaluación final<small>Prueba del curso</small></span></button>`);
+    + (c.sinEvaluacion ? "" : `<button data-step="${c.lessons.length}" aria-current="${isQuiz}"><span class="dot ${st.passed ? "done" : isQuiz ? "cur" : ""}">${st.passed ? "✓" : "?"}</span><span>${c.capsula ? "Prueba corta" : "Evaluación final"}<small>${c.capsula ? "5 preguntas" : "Prueba del curso"}</small></span></button>`);
 
   let body;
   if (!isQuiz) {
     const l = c.lessons[S.step];
     const last = S.step === c.lessons.length - 1;
-    const etiqueta = last ? (c.sinEvaluacion ? "Completar el curso ✓" : "Completar e ir a la evaluación →") : "Completar y seguir →";
+    const etiqueta = last ? (c.sinEvaluacion ? "Completar el curso ✓" : (c.capsula ? "Ir a la prueba corta →" : "Completar e ir a la evaluación →")) : "Completar y seguir →";
     body = `<p class="eyebrow">Lección ${S.step + 1} de ${c.lessons.length} · ${l.min} min</p><h2>${esc(l.title)}</h2>
       <div class="body">${l.html}${l.id === "glosario" ? tablaGlosario(GLOSARIO.filter(g => g.c.includes(c.id)), false) : ""}</div>
       <div class="actions">
@@ -5322,11 +5373,11 @@ function viewCurso() {
     <button class="crumb" data-go="cursos">← Academia Técnica</button>
     <section class="course-hero">
       <div><p class="code"><i></i>${c.code} · Fibra ${c.fiber.toLowerCase()}</p><h1>${esc(c.title)}</h1>
-      <p class="facts" style="margin:0"><span>${c.lessons.length} lecciones</span><span>${mins(c)} min</span><span>${st.done}/${st.total} completadas</span></p></div>
+      <p class="facts" style="margin:0"><span>${c.lessons.length} ${c.lessons.length === 1 ? "lección" : "lecciones"}</span><span>${mins(c)} min</span><span>${st.done}/${st.total} completadas</span></p></div>
       <div class="bigpct"><b>${st.pct}%</b>${statusPill(st)}</div>
     </section>
     ${banner()}
-    ${selTemas}<div class="layout${c.modulos ? " solo" : ""}">${c.modulos ? "" : `<nav class="toc" aria-label="Contenido del curso">${toc}</nav>`}<article class="reader">${body}</article></div>
+    ${selTemas}<div class="layout${c.modulos ? " solo" : ""}">${c.modulos ? "" : `<nav class="toc" aria-label="Contenido ${c.capsula ? "de la videocápsula" : "del curso"}">${toc}</nav>`}<article class="reader">${body}</article></div>
     ${botonGlosario()}
   </div>`;
 }
@@ -5390,7 +5441,7 @@ async function cargarPrueba(id) {
 }
 function viewEvaluacion(c, st) {
   const pr = S.prueba, r = S.resultado, esTec = S.me?.rol === "tecnico";
-  const head = `<p class="eyebrow">Evaluación</p><h2>Evaluación final</h2>`;
+  const head = `<p class="eyebrow">Evaluación</p><h2>${c.capsula ? "Prueba corta" : "Evaluación final"}</h2>`;
   const volver = `<button type="button" class="btn" data-go="cursos">Volver al inicio</button>`;
   if (!pr || pr === "cargando") return head + `<div class="empty">Cargando evaluación…</div>`;
   if (pr === "error") return head + `<p class="banner">No se pudo cargar la evaluación. Revisa tu conexión.</p><div class="actions"><button type="button" class="btn primary" data-recargar-prueba>Reintentar</button>${volver}</div>`;
@@ -5617,7 +5668,7 @@ function viewAvance() {
     <div class="stats">
       <div class="stat"><b>${o.pct}%</b><span>Avance total</span></div>
       <div class="stat"><b>${o.lessons}/${o.totalLessons}</b><span>Lecciones</span></div>
-      <div class="stat"><b>${o.certs}/${COURSES.length}</b><span>Aprobados</span></div>
+      <div class="stat"><b>${o.certs}/${cursos().length}</b><span>Aprobados</span></div>
     </div>
     <section>
       <div class="sec-title"><h2>Mis <b>certificados</b></h2></div>
@@ -6239,7 +6290,7 @@ $app.addEventListener("submit", async e => {
   S.resultado = data; pr.intentos = data.intentos; pr.aprobado = data.ya_aprobado; pr.mejor_nota = data.mejor_nota;
   S.progress.quiz = { ...S.progress.quiz, [c.id]: { best: data.mejor_nota / 100, passed: data.ya_aprobado, at: new Date().toISOString() } };
   render(); $app.querySelector(".reader")?.scrollIntoView({ block: "start" });
-  if (certsAntes < COURSES.length && overall(S.progress).certs === COURSES.length) rutaCompleta();
+  if (certsAntes < cursos().length && overall(S.progress).certs === cursos().length) rutaCompleta();
 });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S.view === "cursos") drawStrands(); }, 150); });
 
