@@ -5177,7 +5177,7 @@ let COURSES = TODOS_LOS_CURSOS;
 // fuera de la ruta base, pero cuentan en el avance, los aprobados, "ruta completa" y el panel.
 const ruta = (cs = COURSES) => cs.filter(c => !c.complementario && !c.capsula);
 const complementarios = (cs = COURSES) => cs.filter(c => c.complementario);
-// Cápsulas (usuario, 05-12-2026): video corto con prueba corta, en su propia sección; no suman al avance de la ruta.
+// Cápsulas (usuario, 05-12-2026): video breve con su prueba, en su propia sección; no suman al avance de la ruta.
 const capsulas = (cs = COURSES) => cs.filter(c => c.capsula);
 const cursos = (cs = COURSES) => cs.filter(c => !c.capsula);
 const PASS = 0.8;
@@ -5219,7 +5219,7 @@ const $app = document.getElementById("app");
 const $hero = document.getElementById("hero-slot");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const course = id => TODOS_LOS_CURSOS.find(c => c.id === id);
-const mins = c => c.lessons.reduce((a, l) => a + (l.min || 0), 0) + (c.capsula ? 4 : 8);
+const mins = c => c.lessons.reduce((a, l) => a + (l.min || 0), 0) + (c.capsula ? 6 : 8);
 const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;
 
 function courseStats(p, c) {
@@ -5325,7 +5325,7 @@ function viewCursos() {
 function seccionCapsulas() {
   if (!capsulas().length) return "";
   return `<section class="capsulas" aria-label="Videocápsulas">
-      <div class="sec-title"><h2><b>Videocápsulas</b></h2><p>Un video breve y una prueba corta</p></div>
+      <div class="sec-title"><h2><b>Videocápsulas</b></h2><p>Un video breve y su prueba</p></div>
       <div class="caps">${capsulas().map(c => { const st = courseStats(S.progress, c); return `
         <button class="cap" data-open="${c.id}" title="${esc(c.summary)}">
           <span class="cap-img"><img src="${c.portada}" alt="" loading="lazy"><i aria-hidden="true"></i></span>
@@ -5353,13 +5353,13 @@ function viewCurso() {
   const selTemas = c.modulos ? `<div class="selcur"><label for="selcur">Contenido ${c.capsula ? "de la videocápsula" : "del curso"}</label><select id="selcur" data-selcur>${c.modulos.map(([ini, nom], k) => { const fin = k + 1 < c.modulos.length ? c.modulos[k + 1][0] : c.lessons.length; return `<optgroup label="${esc(nom)}">${c.lessons.slice(ini, fin).map((l, o) => `<option value="${ini + o}" ${S.step === ini + o ? "selected" : ""}>${doneSet.has(l.id) ? "✓ " : ""}${esc(l.title)} · ${l.min} min</option>`).join("")}</optgroup>`; }).join("")}</select></div>` : "";
   const toc = `<p class="eyebrow">Contenido ${c.capsula ? "de la videocápsula" : "del curso"}</p>` + c.lessons.map((l, i) => { const d = doneSet.has(l.id), cur = S.step === i; return `
     <button data-step="${i}" aria-current="${cur}"><span class="dot ${d ? "done" : cur ? "cur" : ""}">${d ? "✓" : i + 1}</span><span>${esc(l.title)}<small>${l.min} min</small></span></button>`; }).join("")
-    + (c.sinEvaluacion ? "" : `<button data-step="${c.lessons.length}" aria-current="${isQuiz}"><span class="dot ${st.passed ? "done" : isQuiz ? "cur" : ""}">${st.passed ? "✓" : "?"}</span><span>${c.capsula ? "Prueba corta" : "Evaluación final"}<small>${c.capsula ? "5 preguntas" : "Prueba del curso"}</small></span></button>`);
+    + (c.sinEvaluacion ? "" : `<button data-step="${c.lessons.length}" aria-current="${isQuiz}"><span class="dot ${st.passed ? "done" : isQuiz ? "cur" : ""}">${st.passed ? "✓" : "?"}</span><span>${c.capsula ? "Prueba" : "Evaluación final"}<small>${c.capsula ? "8 preguntas" : "Prueba del curso"}</small></span></button>`);
 
   let body;
   if (!isQuiz) {
     const l = c.lessons[S.step];
     const last = S.step === c.lessons.length - 1;
-    const etiqueta = last ? (c.sinEvaluacion ? "Completar el curso ✓" : (c.capsula ? "Ir a la prueba corta →" : "Completar e ir a la evaluación →")) : "Completar y seguir →";
+    const etiqueta = last ? (c.sinEvaluacion ? "Completar el curso ✓" : (c.capsula ? "Ir a la prueba →" : "Completar e ir a la evaluación →")) : "Completar y seguir →";
     body = `<p class="eyebrow">Lección ${S.step + 1} de ${c.lessons.length} · ${l.min} min</p><h2>${esc(l.title)}</h2>
       <div class="body">${l.html}${l.id === "glosario" ? tablaGlosario(GLOSARIO.filter(g => g.c.includes(c.id)), false) : ""}</div>
       <div class="actions">
@@ -5441,7 +5441,7 @@ async function cargarPrueba(id) {
 }
 function viewEvaluacion(c, st) {
   const pr = S.prueba, r = S.resultado, esTec = S.me?.rol === "tecnico";
-  const head = `<p class="eyebrow">Evaluación</p><h2>${c.capsula ? "Prueba corta" : "Evaluación final"}</h2>`;
+  const head = `<p class="eyebrow">Evaluación</p><h2>${c.capsula ? "Prueba" : "Evaluación final"}</h2>`;
   const volver = `<button type="button" class="btn" data-go="cursos">Volver al inicio</button>`;
   if (!pr || pr === "cargando") return head + `<div class="empty">Cargando evaluación…</div>`;
   if (pr === "error") return head + `<p class="banner">No se pudo cargar la evaluación. Revisa tu conexión.</p><div class="actions"><button type="button" class="btn primary" data-recargar-prueba>Reintentar</button>${volver}</div>`;
