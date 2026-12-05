@@ -7,6 +7,23 @@ const carpetas = JSON.parse(readFileSync("comunicados.carpetas.json", "utf8"));
 const decodificar = t => t.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&#39;/g, "'")
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
+// Datos para mostrar y para la campanita (la leen la Academia, la app de tecnicos y el portal supervisor Tigo).
+// comunicados.ajustes.json permite corregir a mano, por id de archivo: nombre, iso (fecha), tema, reemplazado.
+const ajustes = existsSync("comunicados.ajustes.json") ? JSON.parse(readFileSync("comunicados.ajustes.json", "utf8")) : {};
+const previo = existsSync("comunicados.json") ? JSON.parse(readFileSync("comunicados.json", "utf8")) : [];
+const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
+const temaDe = t => /IRULER|MATERIAL/.test(t) ? "Materiales" : /DIAGNOSTICO|TOOLBOX|PETICIONES/.test(t) ? "Toolbox" : /QUIEBRE|CASA_CERRADA|PELO|ONNET/.test(t) ? "Quiebres"
+  : /REPETIDOR|PLANES/.test(t) ? "Repetidor" : /HGU|FIRMWARE|IOT|VOZ|ONT|CONECTOR/.test(t) ? "Equipos" : "General";
+function datos(a, conocidos) {
+  const m = a.titulo.match(/^B?(\d\d)(\d\d)(\d\d)/);
+  const iso = m && m[2] >= "01" && m[2] <= "12" && m[3] >= "01" && m[3] <= "31" ? `20${m[1]}-${m[2]}-${m[3]}` : "";
+  const limpio = a.titulo.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/^B?\d{6}[_ ]*/, "").replace(/_/g, " ").trim().toLowerCase();
+  const d = { ...a, nombre: limpio.charAt(0).toUpperCase() + limpio.slice(1), iso, tema: temaDe(a.titulo.toUpperCase()), ...ajustes[a.id] };
+  // "alta" = dia en que aparecio en la carpeta (con eso avisa la campanita). La primera lectura usa la fecha del documento.
+  d.alta = conocidos ? conocidos.get(a.id) || hoy : d.iso;
+  return d;
+}
+
 const salida = [];
 for (const c of carpetas) {
   const res = await fetch(`https://drive.google.com/embeddedfolderview?id=${c.carpeta}&hl=es`, { headers: { "Accept-Language": "es-CL,es;q=0.9" } });
@@ -21,7 +38,11 @@ for (const c of carpetas) {
     const tipo = /href="https:\/\/drive\.google\.com\/drive\/folders\//.test(bloque) ? "carpeta" : "archivo";
     archivos.push({ id, titulo: decodificar(titulo), fecha: decodificar(fecha), tipo });
   }
-  salida.push({ nombre: c.nombre, carpeta: c.carpeta, archivos });
+  if (!archivos.length && previo.find(x => x.carpeta === c.carpeta)?.archivos.length) throw new Error(`La carpeta "${c.nombre}" vino vacia: se conserva la lista anterior`);
+  const antes = previo.find(x => x.carpeta === c.carpeta)?.archivos.filter(a => a.alta !== undefined);
+  const conocidos = antes?.length ? new Map(antes.map(a => [a.id, a.alta])) : null;
+  const completos = archivos.map(a => datos(a, conocidos)).sort((a, b) => (b.iso || b.alta).localeCompare(a.iso || a.alta));
+  salida.push({ nombre: c.nombre, carpeta: c.carpeta, archivos: completos });
   console.log(`${c.nombre}: ${archivos.length} archivos`);
 }
 

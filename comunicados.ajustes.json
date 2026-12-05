@@ -1,0 +1,88 @@
+{
+ "1bsNcCUGU3cu9_A_ZYKdrFy_b7OeBi7e_": {
+  "nombre": "Nuevos planes Hogar sin repetidor incluido",
+  "tema": "Repetidor",
+  "iso": "2026-11-27"
+ },
+ "1x7Q6FlBedDV_8L4hqlSn1F6v9HOfdx-q": {
+  "nombre": "Nuevo conector FastConnect en I-Ruler",
+  "tema": "Materiales"
+ },
+ "1xUqKa_gvw2A1f7XmKyQIGEzUw8kjGFX1": {
+  "nombre": "Recordatorio: variación comercial de repetidor",
+  "tema": "Repetidor"
+ },
+ "1PPko_JRSpw0IDc5AzDfNTN5wDi54z8q5": {
+  "nombre": "Recordatorio: biometría",
+  "tema": "Atención"
+ },
+ "1xMx6qK-RpCAhD8usd5H9dIk5T8asIYtZ": {
+  "nombre": "Clave de quiebre Q56",
+  "tema": "Quiebres"
+ },
+ "1aJ9yYjJBPvxNlLQ_o9mzqXEAKIba_v4-": {
+  "nombre": "Soporte IA a un clic en Toolbox",
+  "tema": "Toolbox"
+ },
+ "1wBIJ-jY_U3d4ZK-VYWKchPXMz5bq1dKB": {
+  "nombre": "Voz WiFi (VoWiFi)",
+  "tema": "Equipos"
+ },
+ "11YgKqHxz9luxpXvExvlw42M8esjrRLKx": {
+  "nombre": "Planes Hogar con repetidor",
+  "tema": "Repetidor",
+  "reemplazado": "Reemplazado desde el 01-12"
+ },
+ "1ksZH1AkgnPu07mEdpb0jI_WRTn4lMFG9": {
+  "nombre": "Nuevo flujo de quiebres comerciales",
+  "tema": "Quiebres"
+ },
+ "11d6fx9OfL6qeG0WWIWqHDz1nTAljG1GB": {
+  "nombre": "Repetidor en escenario WiFi 6",
+  "tema": "Repetidor"
+ },
+ "1KO_dFotkrLKVS-C8tET5XmIlOMZ6gZnU": {
+  "nombre": "Nuevos firmware de ONT y repetidores",
+  "tema": "Equipos"
+ },
+ "1bTYaZn86fwU1gNtmVdB_gpogxkGs3M6d": {
+  "nombre": "Diagnóstico ONT en Toolbox",
+  "tema": "Toolbox"
+ },
+ "1-yrqLAurRhSXoO63Ps_Wu4q2BtEk25lp": {
+  "nombre": "Nueva causa de no uso de pelo de fibra",
+  "tema": "Quiebres"
+ },
+ "1gIGZwyS1TvIlXbtK9Kj0tln2FANjTyal": {
+  "nombre": "Nueva vista de peticiones en Toolbox",
+  "tema": "Toolbox"
+ },
+ "1wf1bxAxquTNHPq1lBaUw6BOS-7qNKXio": {
+  "nombre": "Clave de quiebre R21",
+  "tema": "Quiebres"
+ },
+ "1a1ulzA4qDxd4RY3ClTWmzV1dIMKoFl6W": {
+  "nombre": "Nuevo ítem en derivación OnNet",
+  "tema": "Quiebres"
+ },
+ "1_LNb-tN69Ez9_AN_X5zVijeC3M_KdJ-U": {
+  "nombre": "Recordatorio: gestión de casa cerrada",
+  "tema": "Quiebres"
+ },
+ "1uHlsPbq44iix1kyQEN5JCSzFoSBP82tw": {
+  "nombre": "IVR técnico único (opción 3-1)",
+  "tema": "Atención"
+ },
+ "1MdFWncqexo6Gbv5q9U1T9vHMF5WEXUc_": {
+  "nombre": "Nuevo HGU Mitrastar WiFi 6",
+  "tema": "Equipos"
+ },
+ "1rft0JEgOzWmKBwSqheYTrgGw_tqKBtyk": {
+  "nombre": "Función IoT en equipos WiFi 6",
+  "tema": "Equipos"
+ },
+ "1p0Rp0BDAJ8Kv5VX9LwBdMUnL3M8qp234": {
+  "nombre": "Actualización de claves de quiebre",
+  "tema": "Quiebres"
+ }
+}
