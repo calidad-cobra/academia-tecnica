@@ -349,6 +349,19 @@ main { padding-block: 64px 88px }
 .gc .gc-det .gc-cerrar { float: right; background: none; color: var(--blue); text-decoration: underline }
 /* Usuarios: alto fijo, encabezado a la vista */
 .table.detalle.us-tabla { max-height: min(65vh, 560px) }
+.us-modal.us-editar { width: min(760px, 100%); max-width: 760px; max-height: 92vh; overflow: auto }
+.us-editar .ed { padding: 0; background: none; box-shadow: none; border: 0 }
+.us-editar .ed-cfg { margin-bottom: 16px }
+.us-excel { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px }
+.us-excel label.btn { cursor: pointer; margin: 0 }
+.us-tabla table th:last-child, .us-tabla table td.acc { position: sticky; right: 0; box-shadow: -6px 0 8px -6px rgba(0,25,70,.25) }
+.us-tabla table td.acc { background: #fff; white-space: normal; min-width: 250px; width: 250px; padding: 6px 8px; z-index: 1 }
+.us-tabla table td.acc .btn { padding: 5px 8px; font-size: .68rem; margin: 2px 0; width: calc(50% - 4px); min-height: 0 }
+.us-modal-acc .us-borrar + .us-borrar { margin-right: auto }
+.us-modal-acc .us-borrar:has(+ .us-borrar) { margin-right: 0 }
+.us-modal-acc .us-borrar { margin-right: auto; color: var(--bad, #b3261e); border-color: currentColor }
+.us-tabla td input[type="text"], .us-tabla td select { min-width: 140px }
+.us-tabla td #ue-nombre { min-width: 220px }
 
 /* ---- ingreso ---- */
 body.locked nav.tabs, body.locked .who, body.locked #hero-slot { display: none }
@@ -5735,6 +5748,36 @@ function viewComunicados() {
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-comtema]"); if (b) { S.comTema = b.dataset.comtema; render(); } });
 
+// "Mi perfil": cada persona actualiza su agencia y supervisor; la empresa solo la cambia el técnico
+// (un supervisor no puede, porque de su empresa depende a quién ve). Usuario, 05-12.
+const esDeCobra = p => sinTildes(p?.empresa) === "cobra";
+const puedeVerTecnico = t => S.me?.rol === "admin" || (t.rol === "tecnico" && (esDeCobra(S.me) || (!!S.me?.empresa && sinTildes(t.empresa) === sinTildes(S.me.empresa))));
+function viewMiPerfil() {
+  const p = S.me; if (!p) return "";
+  const tec = p.rol === "tecnico", falta = tec && (!p.agencia || !p.empresa || !p.supervisor);
+  const opciones = (lista, v) => lista.map(x => `<option value="${esc(x)}" ${v === x ? "selected" : ""}>${esc(x)}</option>`).join("");
+  return `<section data-perfil><div class="sec-title"><h2>Mi <b>perfil</b></h2><p>Mantén al día dónde trabajas.</p></div>
+    ${S.perfilMsg ? `<p class="banner" role="status" ${S.perfilError ? 'style="border-left-color:var(--bad, #b3261e)"' : ""}>${esc(S.perfilMsg)}</p>` : falta ? `<p class="banner" role="status">Completa tu perfil: agencia, empresa y supervisor.</p>` : ""}
+    <form id="perfil-form" class="ed" novalidate><div class="ed-cfg">
+      <label>Agencia<select id="mp-agencia"><option value="">Elige tu agencia</option>${Object.entries(ZONAS_AGENCIAS).map(([z, ags]) => `<optgroup label="${z}">${opciones(ags, p.agencia)}</optgroup>`).join("")}</select></label>
+      <label>Zona<input type="text" value="${esc(p.zona || "Sale sola con la agencia")}" disabled></label>
+      <label>Empresa${tec ? `<input type="text" id="mp-empresa" list="l-mp-empresas" value="${esc(p.empresa || "")}" placeholder="Nombre de tu empresa" maxlength="60" autocomplete="off"><datalist id="l-mp-empresas">${EMPRESAS.map(e => `<option value="${e}">`).join("")}</datalist>` : `<input type="text" value="${esc(p.empresa || "La asigna el administrador")}" disabled>`}</label>
+      <label>Supervisor<input type="text" id="mp-super" value="${esc(p.supervisor || "")}" placeholder="Nombre de tu supervisor" maxlength="80" autocomplete="off"></label>
+    </div><button type="submit" class="btn primary" ${S.perfilGuardando ? "disabled" : ""}>${S.perfilGuardando ? "Guardando…" : "Actualizar perfil"}</button></form></section>`;
+}
+async function guardarMiPerfil() {
+  if (S.perfilGuardando) return;
+  const d = { p_agencia: document.getElementById("mp-agencia").value, p_empresa: document.getElementById("mp-empresa") ? empresaDesdeTexto(document.getElementById("mp-empresa").value) : null, p_supervisor: document.getElementById("mp-super").value.trim() };
+  S.perfilGuardando = true;
+  const { error } = await sb.rpc("mi_perfil_actualizar", d);
+  S.perfilGuardando = false; S.perfilError = !!error;
+  if (error) S.perfilMsg = /mi_perfil_actualizar|does not exist|Could not find/i.test(error.message) ? "Todavía no se puede guardar: falta activarlo en la base." : "No se pudo guardar. Inténtalo de nuevo.";
+  else {
+    Object.assign(S.me, { agencia: d.p_agencia || null, zona: zonaDeAgencia(d.p_agencia) || null, supervisor: d.p_supervisor || null }, S.me.rol === "tecnico" ? { empresa: d.p_empresa || null } : {});
+    S.perfilMsg = "Perfil actualizado.";
+  }
+  render(); document.querySelector("[data-perfil]")?.scrollIntoView({ block: "start" });
+}
 function viewAvance() {
   const name = S.me?.nombre || "";
   const o = overall(S.progress);
@@ -5742,6 +5785,7 @@ function viewAvance() {
   return `<div class="page">
     <div class="page-head"><p class="eyebrow">Mi avance</p><h1>${name ? esc(name) : "Tu progreso"}</h1><p>Tus certificados y el avance en cada curso de la ruta.</p></div>
     ${banner()}
+    ${viewMiPerfil()}
     <div class="stats">
       <div class="stat"><b>${o.pct}%</b><span>Avance total</span></div>
       <div class="stat"><b>${o.lessons}/${o.totalLessons}</b><span>Lecciones</span></div>
@@ -5772,7 +5816,7 @@ function viewAvance() {
 
 // Equipo según los filtros de operación y de nivel (técnico, supervisor o administrador).
 // Filtros por zona, empresa y supervisor (usuario, 05-12). Los datos salen de public.perfiles.
-const FILTROS_PERSONA = [["zona", "Zona", "Todas las zonas"], ["empresa", "Empresa", "Todas las empresas"], ["supervisor", "Supervisor", "Todos los supervisores"]];
+const FILTROS_PERSONA = [["zona", "Zona", "Todas las zonas"], ["agencia", "Agencia", "Todas las agencias"], ["empresa", "Empresa", "Todas las empresas"], ["supervisor", "Supervisor", "Todos los supervisores"]];
 const datosPersona = t => Object.fromEntries(FILTROS_PERSONA.map(([k, n]) => [n, t[k] || ""]));
 function equipoFiltrado(op = S.opFiltro) {
   return S.team.filter(t => (!op || t.operacion === op) && (!S.nivFiltro || t.rol === S.nivFiltro)
@@ -5780,7 +5824,8 @@ function equipoFiltrado(op = S.opFiltro) {
 }
 function viewFiltrosPersona() {
   return FILTROS_PERSONA.map(([k, n, todos]) => {
-    const vals = [...new Set(S.team.map(t => t[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const base = k === "agencia" && S.persona?.zona ? S.team.filter(t => t.zona === S.persona.zona) : S.team;
+    const vals = [...new Set(base.map(t => t[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
     return vals.length ? `<select data-persona="${k}" aria-label="Filtrar por ${n.toLowerCase()}"><option value="">${todos}</option>${vals.map(v => `<option value="${esc(v)}" ${S.persona?.[k] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : "";
   }).join("");
 }
@@ -5829,6 +5874,19 @@ function viewPanel() {
 
 /* ---------- Usuarios: crear, carga masiva y editar nivel (solo admin; funciones en supabase/06_usuarios.sql) ---------- */
 const NIVELES = { tecnico: "Técnico", supervisor: "Supervisor", admin: "Administrador" };
+// Zonas y agencias Tigo (las mismas del portal del supervisor). La zona sale sola al elegir la agencia.
+const ZONAS_AGENCIAS = {"Zona 1": ["Arica", "Iquique"], "Zona 2": ["Antofagasta", "Calama", "Copiapó"], "Zona 3": ["La Serena", "Ovalle"], "Zona 4": ["Los Andes", "Quillota", "Quilpué"], "Zona 5": ["San Antonio", "Valparaíso", "Viña del Mar"], "Zona 15": ["Punta Arenas", "Coyhaique"]};
+const EMPRESAS = ["Cobra", "ESMAG", "Satnet"];
+const sinTildes = v => (v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[_\s]+/g, " ").trim().toLowerCase();
+const zonaDeAgencia = a => Object.keys(ZONAS_AGENCIAS).find(z => ZONAS_AGENCIAS[z].includes(a)) || "";
+function agenciaDesdeTexto(v) { if (!sinTildes(v)) return ""; return Object.values(ZONAS_AGENCIAS).flat().find(a => sinTildes(a) === sinTildes(v)) || "?"; }
+const empresaDesdeTexto = v => { v = (v || "").trim(); return EMPRESAS.find(e => sinTildes(e) === sinTildes(v)) || v; };
+// null = dejar lo que ya está; "" = borrar (solo al editar una persona).
+async function guardarDatosPersona(rut, d, borrar) {
+  const v = x => x || (borrar ? "" : null);
+  const { error } = await sb.rpc("admin_datos_persona", { p_rut: rut, p_agencia: v(d.agencia), p_zona: v(zonaDeAgencia(d.agencia)), p_empresa: v(d.empresa), p_supervisor: v(d.supervisor) });
+  return error;
+}
 function us() { return S.us || (S.us = { lista: null, aviso: "", error: false, enviando: false, masivo: null, progreso: "", editId: null, filtro: "", nivel: "", ini: { valor: undefined, ver: false, error: "" }, modal: null }); }
 async function cargarUsuarios() {
   const { data, error } = await sb.from("perfiles").select("*").order("nombre");
@@ -5846,7 +5904,7 @@ const URL_ACADEMIA = "https://calidad-cobra.github.io/academia-tecnica/";
 // Mensaje para enviar por WhatsApp con el RUT y la clave para entrar.
 function mensajeAcceso(p, clave) {
   const nombre = (p.nombre || "").trim().split(/\s+/)[0] || "";
-  return `Hola ${nombre}, ya tienes acceso a la Academia Técnica Cobra: ${URL_ACADEMIA}\nEntra con tu RUT ${rutFormato(p.rut)} y la clave ${clave || "inicial"}.\nAl ingresar te pedirá crear una clave propia.`;
+  return `Hola ${nombre}, ya tienes acceso a la Academia Técnica Cobra\n\nPágina: ${URL_ACADEMIA}\nRUT: ${rutFormato(p.rut)}\nClave: ${clave || "la clave inicial"}\n\nAl ingresar te pedirá crear una clave propia`;
 }
 // Clave segura y fácil de dictar: sin letras ni números que se confunden (0/O, 1/l/I).
 function generarClave() {
@@ -5860,6 +5918,9 @@ async function copiarTexto(texto) {
   eggToast("<b>Copiado</b><span>Ya puedes pegarlo donde quieras.</span>", 2200);
 }
 function errorUsuario(m) {
+  if (/(admin_activar_usuario|admin_eliminar_usuario)/i.test(m)) return "Falta activar esta función en Supabase (script supabase/11_desactivar_usuarios.sql).";
+  if (/evaluaciones rendidas/i.test(m)) return "Tiene evaluaciones rendidas: desactívalo para conservar su historial.";
+  if (/admin_datos_persona/i.test(m)) return "Falta activar esta función en Supabase (script supabase/10_agencia_empresa.sql).";
   if (/admin_cambiar_clave/i.test(m)) return "Falta activar esta función en Supabase (script supabase/07_cambiar_clave.sql).";
   if (/admin_crear_usuario|admin_editar_usuario|function .* does not exist|Could not find the function/i.test(m)) return "Falta activar esta función en Supabase (script supabase/06_usuarios.sql).";
   if (/autorizado/i.test(m)) return "No tienes permiso: solo un administrador puede hacerlo.";
@@ -5871,10 +5932,14 @@ function viewUsuarios() {
   const u = us(), lista = u.lista;
   const selOp = (id, v) => `<select id="${id}"><option value="">Sin operación (ve todo)</option>${Object.entries(OPERACIONES).map(([k, n]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
   const selNiv = (id, v) => `<select id="${id}">${Object.entries(NIVELES).map(([k, n]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+  const selAg = (id, v) => `<select id="${id}"><option value="">Sin agencia</option>${Object.entries(ZONAS_AGENCIAS).map(([z, ags]) => `<optgroup label="${z}">${ags.map(a => `<option value="${a}" ${v === a ? "selected" : ""}>${a}</option>`).join("")}</optgroup>`).join("")}${v && !zonaDeAgencia(v) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ""}</select>`;
+  const txt = (id, v, lista, ph) => `<input type="text" id="${id}" list="${lista}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off">`;
+  const listas = `<datalist id="l-empresas">${[...new Set([...EMPRESAS, ...(lista || []).map(p => p.empresa).filter(Boolean)])].map(e => `<option value="${esc(e)}">`).join("")}</datalist><datalist id="l-sups">${[...new Set((lista || []).map(p => p.supervisor).filter(Boolean))].map(e => `<option value="${esc(e)}">`).join("")}</datalist>`;
   const q = u.filtro.trim().toLowerCase();
-  const filas = (lista || []).filter(p => (!u.nivel || p.rol === u.nivel) && (!q || p.nombre.toLowerCase().includes(q) || rutFormato(p.rut).toLowerCase().includes(q) || p.rut.toLowerCase().includes(q.replace(/\./g, ""))));
+  const bajas = (lista || []).filter(p => p.activo === false).length;
+  const filas = (lista || []).filter(p => (u.nivel === "baja" ? p.activo === false : p.activo !== false && (!u.nivel || p.rol === u.nivel)) && (!q || p.nombre.toLowerCase().includes(q) || rutFormato(p.rut).toLowerCase().includes(q) || p.rut.toLowerCase().includes(q.replace(/\./g, ""))));
   const ini = u.ini, iniTxt = ini.valor === undefined ? "Cargando…" : ini.valor ? (ini.ver ? esc(ini.valor) : "•".repeat(Math.max(8, ini.valor.length))) : "—";
-  const cuenta = n => (lista || []).filter(p => p.rol === n).length;
+  const cuenta = n => (lista || []).filter(p => p.rol === n && p.activo !== false).length;
   return `<div class="page">
     <div class="page-head"><p class="eyebrow">Usuarios</p><h1>Técnicos, supervisores y <b>administradores</b></h1><p>Crea usuarios de a uno o en grupo. Entran con su RUT y la clave inicial, y al primer ingreso crean su propia clave. Solo los administradores ven esta pestaña.</p></div>
     <div class="stats">
@@ -5893,33 +5958,43 @@ function viewUsuarios() {
       <form id="us-form" class="ed" novalidate><div class="ed-cfg">
         <label>RUT<input type="text" id="us-rut" placeholder="12.345.678-9" autocomplete="off" required></label>
         <label>Nombre completo<input type="text" id="us-nombre" placeholder="Nombre y apellidos" autocomplete="off" required></label>
+        <label>Agencia (la zona sale sola)${selAg("us-agencia", "")}</label>
+        <label>Empresa (opcional)${txt("us-empresa", "", "l-empresas", "Escribe el nombre")}</label>
+        <label>Supervisor (opcional)${txt("us-super", "", "l-sups", "Nombre de quien supervisa")}</label>
         <label>Operación${selOp("us-op", "")}</label>
         <label>Nivel${selNiv("us-rol", "tecnico")}</label>
-      </div><button type="submit" class="btn primary" ${u.enviando ? "disabled" : ""}>${u.enviando && !u.progreso ? "Creando…" : "Crear usuario"}</button></form>
+      </div>${listas}<button type="submit" class="btn primary" ${u.enviando ? "disabled" : ""}>${u.enviando && !u.progreso ? "Creando…" : "Crear usuario"}</button></form>
     </section>
     <section><div class="sec-title"><h2>Carga <b>masiva</b></h2></div>
       <form id="us-masivo-form" class="ed" novalidate>
-        <p style="margin:0 0 12px">Copia desde Excel las columnas <b>RUT</b>, <b>Nombre</b> y <b>Operación</b> (Tigo o VTR) y pégalas aquí, una persona por fila. Puedes agregar una cuarta columna <b>Nivel</b> (Técnico, Supervisor o Administrador); si no va, se crean como técnicos. Los RUT que ya existen no se modifican.</p>
-        <textarea id="us-masivo" rows="8" placeholder="12.345.678-9&#9;Juan Pérez Soto&#9;Tigo"></textarea>
+        <p style="margin:0 0 12px">Copia desde Excel, en este orden, las columnas <b>RUT</b>, <b>Nombre completo</b>, <b>Agencia</b>, <b>Empresa</b> y <b>Operación</b> (Tigo o VTR), una persona por fila. Opcionales al final: <b>Nivel</b> (si no va, se crea como técnico) y <b>Supervisor</b>. La zona sale sola de la agencia. Si aún no tienes la empresa o el supervisor, deja la celda vacía y complétalo después. Si el RUT ya existe, solo se actualizan su agencia, zona, empresa y supervisor.</p>
+        <div class="us-excel"><button type="button" class="btn" data-us-plantilla>Descargar plantilla Excel</button><button type="button" class="btn" data-us-actuales>Descargar usuarios actuales</button><label class="btn primary">Subir Excel<input type="file" id="us-excel" accept=".xlsx,.xls,.csv" hidden></label></div>
+        ${u.excelMsg ? `<p class="banner" role="status">${esc(u.excelMsg)}</p>` : ""}
+        <textarea id="us-masivo" rows="8" placeholder="12.345.678-9&#9;Juan Pérez Soto&#9;Iquique&#9;Cobra&#9;Tigo"></textarea>
         <div style="margin-top:14px"><button type="submit" class="btn primary" ${u.enviando ? "disabled" : ""}>${u.progreso ? esc(u.progreso) : "Crear todos"}</button></div>
         ${u.masivo ? `<div class="us-res" role="status"><b>Resultado:</b> ${u.masivo.creados} creados · ${u.masivo.existian} ya existían · ${u.masivo.errores.length} con error${u.masivo.errores.length ? `<ul>${u.masivo.errores.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>` : ""}
       </form>
     </section>
     <section><div class="sec-title"><h2>Todos los <b>usuarios</b></h2></div>
       <div class="filters"><input id="us-buscar" type="search" placeholder="Buscar por nombre o RUT" value="${esc(u.filtro)}" aria-label="Buscar usuario">
-        <div class="ed-cursos" role="group" aria-label="Filtrar por nivel">${[["", "Todos"], ...Object.entries(NIVELES_PL)].map(([k, n]) => `<button type="button" class="btn ${u.nivel === k ? "primary" : ""}" data-us-niv="${k}" aria-pressed="${u.nivel === k}">${n}</button>`).join("")}</div></div>
-      ${lista === null ? `<div class="empty">Cargando usuarios…</div>` : `<div class="panel table detalle us-tabla" tabindex="0"><table><thead><tr><th>Nombre</th><th>RUT</th><th>Operación</th><th>Nivel</th><th>Clave</th><th></th></tr></thead><tbody>
-      ${filas.length ? filas.map(p => u.editId === p.id ? `<tr>
-        <td><input type="text" id="ue-nombre" value="${esc(p.nombre)}"></td><td class="n">${esc(rutFormato(p.rut))}</td>
-        <td>${selOp("ue-op", p.operacion || "")}</td><td>${p.id === S.me?.id ? `${NIVELES[p.rol]}<input type="hidden" id="ue-rol" value="${p.rol}">` : selNiv("ue-rol", p.rol)}</td>
-        <td>${p.debe_cambiar_clave ? "Pendiente" : "Creada"}</td>
-        <td class="acc"><button type="button" class="btn primary" data-us-guardar="${p.id}">Guardar</button> <button type="button" class="btn" data-us-cancelar>Cancelar</button></td></tr>`
-        : `<tr><td>${esc(p.nombre)}</td><td class="n">${esc(rutFormato(p.rut))}</td><td>${p.operacion ? opNombre(p.operacion) : "—"}</td><td>${NIVELES[p.rol] || p.rol}</td>
-        <td>${p.debe_cambiar_clave ? '<span title="Aún no entra por primera vez">Pendiente</span>' : "Creada"}</td>
-        <td class="acc"><button type="button" class="btn" data-us-editar="${p.id}">Editar</button>${p.id === S.me?.id ? "" : ` <button type="button" class="btn" data-us-reset="${p.id}" title="Vuelve a la clave inicial">Restablecer</button> <button type="button" class="btn" data-us-clave="${p.id}" title="Pon una clave provisoria">Cambiar clave</button>`}</td></tr>`).join("")
-        : `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Ningún usuario coincide con la búsqueda.</td></tr>`}
+        <div class="ed-cursos" role="group" aria-label="Filtrar por nivel">${[["", "Todos"], ...Object.entries(NIVELES_PL)].map(([k, n]) => `<button type="button" class="btn ${u.nivel === k ? "primary" : ""}" data-us-niv="${k}" aria-pressed="${u.nivel === k}">${n}</button>`).join("")}<button type="button" class="btn ${u.nivel === "baja" ? "primary" : ""}" data-us-niv="baja" aria-pressed="${u.nivel === "baja"}">Desactivados (${bajas})</button></div></div>
+      ${lista === null ? `<div class="empty">Cargando usuarios…</div>` : `<div class="panel table detalle us-tabla" tabindex="0"><table><thead><tr><th>Nombre</th><th>RUT</th><th>Zona</th><th>Agencia</th><th>Empresa</th><th>Supervisor</th><th>Operación</th><th>Nivel</th><th>Clave</th><th></th></tr></thead><tbody>
+      ${filas.length ? filas.map(p => `<tr><td><button type="button" class="link" data-us-editar="${p.id}" title="Editar sus datos">${esc(p.nombre)}</button></td><td class="n">${esc(rutFormato(p.rut))}</td><td>${esc(p.zona || "—")}</td><td>${esc(p.agencia || "—")}</td><td>${esc(p.empresa || "—")}</td><td>${esc(p.supervisor || "—")}</td><td>${p.operacion ? opNombre(p.operacion) : "—"}</td><td>${NIVELES[p.rol] || p.rol}</td>
+        <td>${p.activo === false ? "<b>Desactivado</b>" : p.debe_cambiar_clave ? '<span title="Aún no entra por primera vez">Pendiente</span>' : "Creada"}</td>
+        <td class="acc">${p.activo === false ? `<button type="button" class="btn primary" data-us-estado="alta" data-id="${p.id}">Reactivar</button> <button type="button" class="btn" data-us-estado="borrar" data-id="${p.id}">Eliminar</button>` : `<button type="button" class="btn" data-us-editar="${p.id}">Editar</button>${p.id === S.me?.id ? "" : ` <button type="button" class="btn" data-us-estado="baja" data-id="${p.id}" title="Le quita el acceso y conserva su historial">Desactivar</button> <button type="button" class="btn" data-us-reset="${p.id}" title="Vuelve a la clave inicial">Restablecer</button> <button type="button" class="btn" data-us-clave="${p.id}" title="Pon una clave provisoria">Cambiar clave</button>`}`}</td></tr>`).join("")
+        : `<tr><td colspan="10" style="text-align:center;color:var(--muted)">Ningún usuario coincide con la búsqueda.</td></tr>`}
       </tbody></table></div>`}
     </section>
+    ${(() => { const p = u.editId && (lista || []).find(x => x.id === u.editId); if (!p) return ""; const d = u.borrador || p;
+      return `<div class="us-ov" data-us-ov-ed><div class="us-modal us-editar" role="dialog" aria-modal="true"><p class="eyebrow">Editar usuario · ${esc(rutFormato(p.rut))}</p><h2>${esc(p.nombre)}</h2>
+        ${u.editError ? `<p class="us-modal-err" role="alert">${esc(u.editError)}</p>` : ""}
+        <div class="ed"><div class="ed-cfg"><label>Nombre completo<input type="text" id="ue-nombre" value="${esc(d.nombre)}"></label>
+          <label>Agencia (la zona sale sola)${selAg("ue-agencia", d.agencia || "")}</label>
+          <label>Empresa${txt("ue-empresa", d.empresa, "l-empresas", "Empresa")}</label>
+          <label>Supervisor${txt("ue-super", d.supervisor, "l-sups", "Nombre de quien supervisa")}</label>
+          <label>Operación${selOp("ue-op", d.operacion || "")}</label>
+          <label>Nivel${p.id === S.me?.id ? `<input type="text" value="${NIVELES[p.rol]}" disabled><input type="hidden" id="ue-rol" value="${p.rol}">` : selNiv("ue-rol", d.rol)}</label></div></div>${listas}
+        <div class="us-modal-acc">${p.id === S.me?.id ? "" : `<button type="button" class="btn us-borrar" data-us-estado="baja" data-id="${p.id}">Desactivar</button><button type="button" class="btn us-borrar" data-us-estado="borrar" data-id="${p.id}">Eliminar</button>`}<button type="button" class="btn" data-us-cancelar>Cancelar</button><button type="button" class="btn primary" data-us-guardar="${p.id}">Guardar cambios</button></div></div></div>`; })()}
     ${u.modal ? ventanaUsuario(u) : ""}
   </div>`;
 }
@@ -5934,6 +6009,9 @@ function ventanaUsuario(u) {
       <div class="us-modal-campo"><input type="text" id="us-modal-clave" value="${esc(m.clave || "")}" placeholder="Mínimo 8 caracteres" autocomplete="off" spellcheck="false" aria-label="Nueva clave"><button type="button" class="btn" data-us-generar>Generar</button></div>
       ${m.error ? `<p class="us-modal-err" role="alert">${esc(m.error)}</p>` : ""}
       <div class="us-modal-acc"><button type="button" class="btn" data-us-cerrar>Cancelar</button><button type="submit" class="btn primary" ${m.enviando ? "disabled" : ""}>${m.enviando ? "Guardando…" : "Guardar"}</button></div></form>`;
+  else if (ESTADOS[m.tipo]) { const t = ESTADOS[m.tipo]; html = `${cab(t.titulo, esc(p.nombre))}<p>${t.texto}</p>
+      ${m.error ? `<p class="us-modal-err" role="alert">${esc(m.error)}</p>` : ""}
+      <div class="us-modal-acc"><button type="button" class="btn" data-us-cerrar>Cancelar</button><button type="button" class="btn primary" data-us-estado-ok ${m.enviando ? "disabled" : ""}>${m.enviando ? "Un momento…" : t.boton}</button></div>`; }
   else if (m.tipo === "reset") html = `${cab("Restablecer clave", esc(p.nombre))}
       <p>Su clave volverá a la clave inicial${u.ini.valor ? ` (<code>${esc(u.ini.valor)}</code>)` : ""} y deberá crear una nueva al entrar. Se cerrarán sus sesiones abiertas.</p>
       ${m.error ? `<p class="us-modal-err" role="alert">${esc(m.error)}</p>` : ""}
@@ -5948,15 +6026,58 @@ async function crearUsuario() {
   const u = us(); if (u.enviando) return;
   const rut = document.getElementById("us-rut").value, nombre = document.getElementById("us-nombre").value.trim();
   const op = document.getElementById("us-op").value, rol = document.getElementById("us-rol").value;
+  const datos = { agencia: document.getElementById("us-agencia").value, empresa: empresaDesdeTexto(document.getElementById("us-empresa").value), supervisor: document.getElementById("us-super").value.trim() };
   const aviso = (m, err) => { u.aviso = m; u.error = err; u.enviando = false; render(); window.scrollTo(0, 0); };
   if (!rutValido(rut)) return aviso("Revisa el RUT: no es válido.", true);
   if (nombre.length < 3) return aviso("Escribe el nombre completo.", true);
+  if (rol === "tecnico" && !datos.agencia) return aviso("Elige la agencia del técnico.", true);
   u.enviando = true; render();
   const { data, error } = await sb.rpc("admin_crear_usuario", { p_rut: rut, p_nombre: nombre, p_operacion: op || null, p_rol: rol });
   if (error) return aviso("No se pudo crear: " + errorUsuario(error.message), true);
+  const errDatos = data === "existe" ? null : await guardarDatosPersona(rut, datos);
   await cargarUsuarios();
   if (data !== "existe") u.modal = { tipo: "msg", titulo: `${esc(nombre)} ya puede <b>entrar</b>`, msg: mensajeAcceso({ nombre, rut }, u.ini.valor) };
-  aviso(data === "existe" ? `El RUT ${rutFormato(rut)} ya tenía usuario: no se modificó.` : `Listo: ${nombre} (${NIVELES[rol]}) ya puede entrar con su RUT y la clave inicial.`, data === "existe");
+  if (errDatos) return aviso(`${nombre} quedó creado, pero no se guardaron agencia y empresa: ${errorUsuario(errDatos.message)}`, true);
+  aviso(data === "existe" ? `El RUT ${rutFormato(rut)} ya tenía usuario: no se modificó.${(u.lista || []).some(p => rutNormalizar(p.rut) === rutNormalizar(rut) && p.activo === false) ? " Está desactivado: reactívalo en la lista." : ""}` : `Listo: ${nombre} (${NIVELES[rol]}) ya puede entrar con su RUT y la clave inicial.${rol === "supervisor" && !datos.empresa ? " No verá técnicos hasta que le pongas su empresa." : ""}`, data === "existe");
+}
+// Carga masiva con Excel (usuario, 05-12): se descarga, se llena y se sube. Al subirlo las filas quedan
+// en el cuadro para revisarlas antes de "Crear todos".
+const COLS_CARGA = ["RUT", "Nombre completo", "Agencia", "Empresa", "Operación", "Nivel", "Supervisor"];
+async function excelCarga(conUsuarios) {
+  const u = us();
+  try {
+    await cargarXLSX();
+    const filas = conUsuarios ? (u.lista || []).filter(p => p.activo !== false).map(p => [rutFormato(p.rut), p.nombre, p.agencia || "", p.empresa || "", p.operacion ? opNombre(p.operacion) : "", NIVELES[p.rol] || "", p.supervisor || ""]) : [];
+    const wb = XLSX.utils.book_new();
+    const h = XLSX.utils.aoa_to_sheet([COLS_CARGA, ...filas]);
+    h["!cols"] = [16, 34, 18, 20, 14, 16, 30].map(wch => ({ wch }));
+    XLSX.utils.book_append_sheet(wb, h, "Usuarios");
+    const ayuda = XLSX.utils.aoa_to_sheet([["Cómo llenar la hoja Usuarios"], ["Una persona por fila. El RUT puede ir con o sin puntos y guion."],
+      ["Usuario nuevo: RUT, nombre y, si es técnico, agencia."], ["Si el RUT ya existe, solo cambian su agencia, empresa y supervisor. Una celda vacía no borra nada."],
+      ["Empresa y Supervisor pueden quedar vacíos y completarse después."], ["Operación: Tigo o VTR. Nivel: Técnico (si va vacío), Supervisor o Administrador."],
+      [], ["Zona", "Agencias"], ...Object.entries(ZONAS_AGENCIAS).map(([z, ags]) => [z, ...ags])]);
+    ayuda["!cols"] = [{ wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+    XLSX.utils.book_append_sheet(wb, ayuda, "Cómo llenar");
+    XLSX.writeFile(wb, conUsuarios ? `academia-usuarios-${new Date().toISOString().slice(0, 10)}.xlsx` : "academia-carga-usuarios.xlsx");
+  } catch (e) { u.excelMsg = "No se pudo crear el Excel. Revisa tu conexión e inténtalo de nuevo."; render(); }
+}
+async function leerExcelCarga(archivo) {
+  const u = us();
+  try {
+    await cargarXLSX();
+    const wb = XLSX.read(await archivo.arrayBuffer(), { type: "array" });
+    const hoja = wb.Sheets[wb.SheetNames.find(n => sinTildes(n) === "usuarios") || wb.SheetNames[0]];
+    const tabla = XLSX.utils.sheet_to_json(hoja, { header: 1, defval: "" }).map(f => f.map(c => String(c ?? "").replace(/[\t\r\n]+/g, " ").trim()));
+    const ini = tabla.findIndex(f => f.some(c => sinTildes(c) === "rut"));
+    if (ini < 0) throw new Error("sin encabezados");
+    // Las columnas se buscan por su título, así el orden no importa.
+    const pos = COLS_CARGA.map(t => tabla[ini].findIndex(c => sinTildes(c).startsWith(sinTildes(t).split(" ")[0])));
+    const filas = tabla.slice(ini + 1).map(f => pos.map(i => i < 0 ? "" : f[i] || "")).filter(f => f.some(Boolean));
+    u.masivoTexto = filas.map(f => f.join("\t")).join("\n"); u.masivo = null;
+    u.excelMsg = filas.length ? `${filas.length} ${filas.length === 1 ? "fila leída" : "filas leídas"} de ${archivo.name}. Revísalas y toca Crear todos.` : "El Excel no trae filas con datos.";
+  } catch (e) { u.excelMsg = "No pude leer ese archivo. Usa la plantilla descargada (con la columna RUT)."; }
+  render();
+  const c = document.getElementById("us-masivo"); if (c && u.masivoTexto != null) { c.value = u.masivoTexto; u.masivoTexto = null; }
 }
 async function cargaMasiva() {
   const u = us(); if (u.enviando) return;
@@ -5967,20 +6088,27 @@ async function cargaMasiva() {
   for (const [i, l] of lineas.entries()) {
     const c = (l.includes("\t") ? l.split("\t") : l.includes(";") ? l.split(";") : l.split(",")).map(x => x.trim());
     if (i === 0 && /rut/i.test(c[0]) && !rutValido(c[0])) continue; // fila de encabezados
-    const op = opDesdeTexto(c[2]), rol = nivelDesdeTexto(c[3]);
+    const ya = (u.lista || []).find(p => rutNormalizar(p.rut) === rutNormalizar(c[0]));
+    const agencia = ya?.agencia && sinTildes(c[2]) === sinTildes(ya.agencia) ? "" : agenciaDesdeTexto(c[2]), empresa = empresaDesdeTexto(c[3]), op = opDesdeTexto(c[4]), rol = nivelDesdeTexto(c[5]), supervisor = (c[6] || "").trim();
     if (!rutValido(c[0])) { res.errores.push(`Fila ${i + 1}: RUT no válido (${c[0] || "vacío"})`); continue; }
     if (!c[1] || c[1].length < 3) { res.errores.push(`Fila ${i + 1}: falta el nombre (${c[0]})`); continue; }
-    if (op === "?") { res.errores.push(`Fila ${i + 1}: operación no reconocida "${c[2]}" (usa Tigo o VTR)`); continue; }
-    if (rol === "?") { res.errores.push(`Fila ${i + 1}: nivel no reconocido "${c[3]}"`); continue; }
-    filas.push({ rut: c[0], nombre: c[1], op: op || null, rol, fila: i + 1 });
+    if (agencia === "?") { res.errores.push(`Fila ${i + 1}: agencia no reconocida "${c[2]}"`); continue; }
+    if (op === "?") { res.errores.push(`Fila ${i + 1}: operación no reconocida "${c[4]}" (usa Tigo o VTR)`); continue; }
+    if (rol === "?") { res.errores.push(`Fila ${i + 1}: nivel no reconocido "${c[5]}"`); continue; }
+    if (!ya && rol === "tecnico" && !agencia) { res.errores.push(`Fila ${i + 1}: falta la agencia (${c[0]})`); continue; }
+    filas.push({ rut: c[0], nombre: c[1], op: op || null, rol, agencia, empresa, supervisor, fila: i + 1 });
   }
   if (!filas.length && !res.errores.length) { u.aviso = "Pega primero las filas copiadas desde Excel."; u.error = true; render(); return; }
-  u.enviando = true; u.masivo = null; u.aviso = "";
+  u.enviando = true; u.masivo = null; u.aviso = ""; u.excelMsg = "";
   for (const [k, f] of filas.entries()) {
     u.progreso = `Creando ${k + 1} de ${filas.length}…`; if (k % 5 === 0) render();
     const { data, error } = await sb.rpc("admin_crear_usuario", { p_rut: f.rut, p_nombre: f.nombre, p_operacion: f.op, p_rol: f.rol });
     if (error) { res.errores.push(`Fila ${f.fila} (${f.rut}): ${errorUsuario(error.message)}`); if (/Falta activar|permiso/.test(errorUsuario(error.message))) break; }
-    else if (data === "existe") res.existian++; else res.creados++;
+    else {
+      if (data === "existe") res.existian++; else res.creados++;
+      const e2 = await guardarDatosPersona(f.rut, f);
+      if (e2) { res.errores.push(`Fila ${f.fila} (${f.rut}): ${errorUsuario(e2.message)}`); if (/Falta activar|permiso/.test(errorUsuario(e2.message))) break; }
+    }
   }
   u.enviando = false; u.progreso = ""; u.masivo = res;
   await cargarUsuarios();
@@ -5989,7 +6117,12 @@ async function cargaMasiva() {
 async function guardarUsuario(id) {
   const u = us();
   const nombre = document.getElementById("ue-nombre").value.trim(), op = document.getElementById("ue-op").value, rol = document.getElementById("ue-rol").value;
-  const { error } = await sb.rpc("admin_editar_usuario", { p_usuario: id, p_nombre: nombre, p_operacion: op || null, p_rol: rol });
+  const datos = { agencia: document.getElementById("ue-agencia").value, empresa: empresaDesdeTexto(document.getElementById("ue-empresa").value), supervisor: document.getElementById("ue-super").value.trim() };
+  let { error } = await sb.rpc("admin_editar_usuario", { p_usuario: id, p_nombre: nombre, p_operacion: op || null, p_rol: rol });
+  if (!error) error = await guardarDatosPersona((u.lista || []).find(x => x.id === id).rut, datos, true);
+  u.editError = error ? "No se pudo guardar: " + errorUsuario(error.message) : "";
+  u.borrador = error ? { nombre, operacion: op, rol, ...datos } : null;
+  if (error) { render(); return; }
   u.aviso = error ? "No se pudo guardar: " + errorUsuario(error.message) : `Cambios guardados: ${nombre}, ${NIVELES[rol]}${op ? ", " + opNombre(op) : ""}.`;
   u.error = !!error; if (!error) u.editId = null;
   await cargarUsuarios(); window.scrollTo(0, 0);
@@ -6013,6 +6146,22 @@ async function guardarClaveModal() {
   if (error) { m.enviando = false; m.error = "No se pudo cambiar la clave: " + errorUsuario(error.message); render(); return; }
   u.modal = { tipo: "msg", titulo: `Clave de ${esc(p.nombre)} <b>cambiada</b>`, msg: mensajeAcceso(p, clave) };
   await cargarUsuarios();
+}
+// Desactivar quita el acceso y conserva el historial; eliminar es para usuarios mal creados (supabase/11).
+const ESTADOS = {
+  baja: { titulo: "Desactivar usuario", boton: "Desactivar", hecho: "quedó desactivado", texto: "No podrá entrar y dejará de aparecer en Supervisión. Su historial de cursos se conserva y puedes reactivarlo cuando quieras." },
+  alta: { titulo: "Reactivar usuario", boton: "Reactivar", hecho: "puede volver a entrar", texto: "Podrá volver a entrar con la misma clave que tenía." },
+  borrar: { titulo: "Eliminar usuario", boton: "Eliminar para siempre", hecho: "fue eliminado", texto: "Se borra para siempre, con su avance e ingresos. <b>No se puede deshacer.</b> Úsalo para usuarios mal creados; si dejó la empresa, mejor desactívalo." }
+};
+async function estadoModal() {
+  const u = us(), m = u.modal; if (!m || m.enviando || !ESTADOS[m.tipo]) return;
+  const p = (u.lista || []).find(x => x.id === m.id);
+  m.enviando = true; m.error = ""; render();
+  const { error } = m.tipo === "borrar" ? await sb.rpc("admin_eliminar_usuario", { p_usuario: m.id })
+    : await sb.rpc("admin_activar_usuario", { p_usuario: m.id, p_activo: m.tipo === "alta" });
+  if (error) { m.enviando = false; m.error = "No se pudo: " + errorUsuario(error.message); render(); return; }
+  u.modal = null; u.aviso = `${p.nombre} ${ESTADOS[m.tipo].hecho}.`; u.error = false;
+  await cargarUsuarios(); window.scrollTo(0, 0);
 }
 async function restablecerModal() {
   const u = us(), m = u.modal; if (!m || m.enviando) return;
@@ -6191,19 +6340,19 @@ async function descargarExcel() {
       .sort((a, b) => a["Nombre"].localeCompare(b["Nombre"]) || a["Curso"].localeCompare(b["Curso"]));
     const wb = XLSX.utils.book_new();
     const h1 = XLSX.utils.json_to_sheet(avance.length ? avance : [{ "Nombre": "Sin usuarios registrados" }]);
-    h1["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, ...cols.map(() => ({ wch: 24 })), { wch: 13 }, { wch: 18 }];
+    h1["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, ...cols.map(() => ({ wch: 24 })), { wch: 13 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h1, "Avance");
     const h0 = XLSX.utils.json_to_sheet(resumenCursos(equipo, cols).map(f => ({ "Código": f.c.code, "Curso": f.c.title, "Personas": f.tot, "Aprobados": f.quien.ok.length, "En curso": f.quien.go.length, "Reprobaron": f.quien.no.length, "Sin iniciar": f.quien.sin.length, "% aprobación": pctTexto(f.quien.ok.length, f.tot), "% reprobación": pctTexto(f.quien.no.length, f.tot) })));
     h0["!cols"] = [{ wch: 11 }, { wch: 44 }, { wch: 10 }, { wch: 11 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 15 }];
     XLSX.utils.book_append_sheet(wb, h0, "Avance por curso");
     const h2 = XLSX.utils.json_to_sheet(atencion.length ? atencion : [{ "Nombre": "Nadie requiere atención: todos comenzaron sus cursos y no hay pruebas reprobadas" }]);
-    h2["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 50 }, { wch: 18 }];
+    h2["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 50 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h2, "Requieren atención");
     const h3 = XLSX.utils.json_to_sheet(evals.length ? evals : [{ "Nombre": "Sin evaluaciones rendidas" }]);
-    h3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 11 }, { wch: 10 }, { wch: 9 }, { wch: 12 }, { wch: 18 }];
+    h3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 11 }, { wch: 10 }, { wch: 9 }, { wch: 12 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h3, "Evaluaciones");
     const h4 = XLSX.utils.json_to_sheet(fallas.length ? fallas : [{ "Nombre": "Nadie tiene preguntas falladas en su último intento" }]);
-    h4["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 36 }, { wch: 60 }, { wch: 45 }, { wch: 45 }, { wch: 18 }];
+    h4["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 36 }, { wch: 60 }, { wch: 45 }, { wch: 45 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h4, "Preguntas falladas");
     XLSX.writeFile(wb, `academia-avance-${op ? opNombre(op).toLowerCase() : "todos"}-${new Date().toISOString().slice(0, 10)}.xlsx`);
     S.aviso = "";
@@ -6225,8 +6374,9 @@ async function loadTeam() {
   for (const r of res || []) (S.res[r.usuario_id] ||= {})[r.curso_id] = r;
   const porId = Object.fromEntries((avances || []).map(a => [a.usuario_id, a]));
   // Todos los niveles: los supervisores y administradores también rinden cursos (pedido del usuario, 22-10-2026).
-  // El supervisor ve solo a los técnicos; el administrador ve a todos (usuario, 05-12). La base lo exige también (supabase/09).
-  S.team = (perfiles || []).filter(p => S.me?.rol === "admin" || p.rol === "tecnico").map(p => {
+  // El administrador ve a todos; el supervisor de Cobra, a todos los técnicos; el de otra empresa, solo a los suyos
+  // (usuario, 05-12). La base lo exige también (supabase/10).
+  S.team = (perfiles || []).filter(p => p.activo !== false && puedeVerTecnico(p)).map(p => {
     const a = porId[p.id];
     return { ...p, p: { lessons: a?.lecciones || {}, quiz: a?.evaluaciones || {}, updatedAt: a?.actualizado_en || null } };
   });
@@ -6365,11 +6515,13 @@ function onClick(e) {
   if (t.hasAttribute("data-excel")) return descargarExcel();
   if (t.hasAttribute("data-excel-ing")) return excelIngresos();
   if (t.dataset.ing != null) { S.ingVista = t.dataset.ing; render(); return; }
-  if (t.dataset.usEditar) { us().editId = t.dataset.usEditar; render(); return; }
+  if (t.dataset.usEditar) { Object.assign(us(), { editId: t.dataset.usEditar, editError: "", borrador: null }); render(); return; }
   if (t.hasAttribute("data-us-cancelar")) { us().editId = null; render(); return; }
   if (t.dataset.usGuardar) return guardarUsuario(t.dataset.usGuardar);
   if (t.dataset.usClave) { us().modal = { tipo: "clave", id: t.dataset.usClave, clave: "" }; render(); document.getElementById("us-modal-clave")?.focus(); return; }
   if (t.dataset.usReset) { us().modal = { tipo: "reset", id: t.dataset.usReset }; render(); return; }
+  if (t.dataset.usEstado) { const x = us(); x.editId = null; x.modal = { tipo: t.dataset.usEstado, id: t.dataset.id }; render(); return; }
+  if (t.hasAttribute("data-us-estado-ok")) return estadoModal();
   if (t.hasAttribute("data-us-reset-ok")) return restablecerModal();
   if (t.hasAttribute("data-us-generar")) { const m = us().modal; m.clave = generarClave(); m.error = ""; render(); return; }
   if (t.hasAttribute("data-us-cerrar")) { us().modal = null; render(); return; }
@@ -6395,12 +6547,18 @@ function onClick(e) {
 }
 $app.addEventListener("click", onClick);
 $app.addEventListener("click", e => { if (e.target.closest("[data-glosario]")) abrirGlosario(); });
+$app.addEventListener("focusout", e => { if (e.target.id === "us-rut" && rutValido(e.target.value)) e.target.value = rutFormato(e.target.value); });
+$app.addEventListener("click", e => { const b = e.target.closest?.("[data-us-plantilla], [data-us-actuales]"); if (b) excelCarga(b.hasAttribute("data-us-actuales")); });
+$app.addEventListener("change", e => { if (e.target.id === "us-excel" && e.target.files?.[0]) leerExcelCarga(e.target.files[0]); });
+// La ventana de edición se cierra al tocar fuera o con Escape.
+$app.addEventListener("click", e => { if (e.target.matches?.("[data-us-ov-ed]")) { us().editId = null; render(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && S.view === "usuarios" && S.us?.editId) { S.us.editId = null; render(); } });
 // Cerrar la ventana de Usuarios al tocar fuera de ella o con Escape.
 $app.addEventListener("click", e => { if (e.target.matches?.("[data-us-ov]") && !us().modal?.enviando) { us().modal = null; render(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.view === "usuarios" && S.us?.modal && !S.us.modal.enviando) { S.us.modal = null; render(); } });
 $hero.addEventListener("click", onClick);
 $app.addEventListener("change", e => { const m = e.target.name?.match(/^q(\d+)$/); if (m) S.answers[+m[1]] = +e.target.value; });
-$app.addEventListener("change", e => { const k = e.target.dataset?.persona; if (k) { (S.persona ||= {})[k] = e.target.value; const sel = `[data-persona="${k}"]`, i = [...document.querySelectorAll(sel)].indexOf(e.target); render(); document.querySelectorAll(sel)[i]?.focus({ preventScroll: true }); } });
+$app.addEventListener("change", e => { const k = e.target.dataset?.persona; if (k) { (S.persona ||= {})[k] = e.target.value; if (k === "zona") S.persona.agencia = ""; const sel = `[data-persona="${k}"]`, i = [...document.querySelectorAll(sel)].indexOf(e.target); render(); document.querySelectorAll(sel)[i]?.focus({ preventScroll: true }); } });
 $app.addEventListener("input", e => {
   if (e.target.id === "ing-buscar") { S.ingBuscar = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById("ing-buscar"); f.focus(); f.setSelectionRange(pos, pos); }
   if (e.target.id === "f-buscar") { S.filtro = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById("f-buscar"); f.focus(); f.setSelectionRange(pos, pos); }
@@ -6435,6 +6593,7 @@ $app.addEventListener("submit", async e => {
   if (e.target.id === "login-form") return doLogin(e.target);
   if (e.target.id === "clave-form") return doCambioClave();
   if (e.target.id === "ed-form") return guardarEditor();
+  if (e.target.id === "perfil-form") return guardarMiPerfil();
   if (e.target.id === "us-form") return crearUsuario();
   if (e.target.id === "us-masivo-form") return cargaMasiva();
   if (e.target.id === "us-modal-form") return guardarClaveModal();
@@ -6467,7 +6626,7 @@ async function doLogin(form) {
   const { error } = await sb.auth.signInWithPassword({ email: rutEmail(rut), password: clave });
   S.busy = false;
   if (error) {
-    S.loginError = /invalid/i.test(error.message) ? "RUT o contraseña incorrectos." : /rate|too many/i.test(error.message) ? "Demasiados intentos. Espera un minuto e inténtalo de nuevo." : "No se pudo ingresar. Revisa tu conexión e inténtalo de nuevo.";
+    S.loginError = /banned/i.test(error.message) ? "Tu acceso está desactivado. Habla con tu supervisor." : /invalid/i.test(error.message) ? "RUT o contraseña incorrectos." : /rate|too many/i.test(error.message) ? "Demasiados intentos. Espera un minuto e inténtalo de nuevo." : "No se pudo ingresar. Revisa tu conexión e inténtalo de nuevo.";
     render(); const r = document.getElementById("l-rut"); if (r) r.value = rutFormato(rut);
     return;
   }
@@ -6494,6 +6653,7 @@ async function entrar() {
   if (!user) { S.auth = "fuera"; render(); return; }
   const { data: perfil } = await sb.from("perfiles").select("*").eq("id", user.id).maybeSingle();
   if (!perfil) { await sb.auth.signOut(); S.auth = "fuera"; S.loginError = "Tu cuenta no tiene perfil en la academia. Avísale a tu supervisor."; render(); return; }
+  if (perfil.activo === false) { await sb.auth.signOut(); S.auth = "fuera"; S.loginError = "Tu acceso está desactivado. Habla con tu supervisor."; render(); return; }
   S.me = perfil; S.loginError = "";
   COURSES = cursosDe(perfil.operacion); S.opFiltro = perfil.operacion || "";
   if (perfil.debe_cambiar_clave) { S.auth = "cambiar"; render(); return; }
