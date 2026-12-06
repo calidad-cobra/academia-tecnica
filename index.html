@@ -5797,7 +5797,7 @@ function viewPanel() {
   const activos = all.filter(o => o.lessons > 0).length;
   const avg = all.length ? Math.round(all.reduce((a, o) => a + o.pct, 0) / all.length) : 0;
   return `<div class="page">
-    <div class="page-head"><p class="eyebrow">Supervisión</p><h1>Avance del equipo</h1><p>Cómo va tu equipo en cada curso (técnicos, supervisores y administradores), quiénes reprobaron o no han comenzado, sus notas y en qué preguntas fallaron.</p>
+    <div class="page-head"><p class="eyebrow">Supervisión</p><h1>Avance del equipo</h1><p>Cómo va ${S.me?.rol === "admin" ? "tu equipo en cada curso (técnicos, supervisores y administradores)" : "cada técnico en sus cursos"}, quiénes reprobaron o no han comenzado, sus notas y en qué preguntas fallaron.</p>
       <div class="actions" style="margin-top:20px;padding-top:0;border:0"><button type="button" class="btn primary" data-excel ${S.descargando || !S.teamLoaded ? "disabled" : ""}>${S.descargando ? "Preparando…" : "Descargar avance (Excel)"}</button></div></div>
     <div class="stats">
       <div class="stat"><b>${equipo.length}</b><span>${S.nivFiltro ? NIVELES_PL[S.nivFiltro] : "Personas"}${S.opFiltro ? " " + opNombre(S.opFiltro) : ""}</span></div>
@@ -5808,7 +5808,7 @@ function viewPanel() {
       ? `<div class="empty">Todavía no hay técnicos registrados.</div>`
       : `${S.aviso ? `<p class="banner" role="status">${esc(S.aviso)}</p>` : ""}
       <div class="filters"><div class="ed-cursos" role="group" aria-label="Filtrar por operación">${[["", "Todos"], ...Object.entries(OPERACIONES)].map(([k, n]) => `<button type="button" class="btn ${S.opFiltro === k ? "primary" : ""}" data-op="${k}" aria-pressed="${S.opFiltro === k}">${n}</button>`).join("")}</div>
-        <div class="ed-cursos" role="group" aria-label="Filtrar por nivel">${[["", "Todos los niveles"], ...Object.entries(NIVELES_PL)].map(([k, n]) => `<button type="button" class="btn ${(S.nivFiltro || "") === k ? "primary" : ""}" data-niv="${k}" aria-pressed="${(S.nivFiltro || "") === k}">${n}</button>`).join("")}</div></div>
+        ${S.me?.rol !== "admin" ? "" : `<div class="ed-cursos" role="group" aria-label="Filtrar por nivel">${[["", "Todos los niveles"], ...Object.entries(NIVELES_PL)].map(([k, n]) => `<button type="button" class="btn ${(S.nivFiltro || "") === k ? "primary" : ""}" data-niv="${k}" aria-pressed="${(S.nivFiltro || "") === k}">${n}</button>`).join("")}</div>`}</div>
       ${viewGrafico(equipo, cols)}
       ${viewAtencion(equipo, cols)}
       <section><div class="sec-title"><h2>Detalle por <b>persona</b></h2><p>La nota es la mejor de su evaluación. En "Ver notas y respuestas" están sus notas y en qué preguntas falló en su último intento.</p></div>
@@ -6225,7 +6225,8 @@ async function loadTeam() {
   for (const r of res || []) (S.res[r.usuario_id] ||= {})[r.curso_id] = r;
   const porId = Object.fromEntries((avances || []).map(a => [a.usuario_id, a]));
   // Todos los niveles: los supervisores y administradores también rinden cursos (pedido del usuario, 22-10-2026).
-  S.team = (perfiles || []).map(p => {
+  // El supervisor ve solo a los técnicos; el administrador ve a todos (usuario, 05-12). La base lo exige también (supabase/09).
+  S.team = (perfiles || []).filter(p => S.me?.rol === "admin" || p.rol === "tecnico").map(p => {
     const a = porId[p.id];
     return { ...p, p: { lessons: a?.lecciones || {}, quiz: a?.evaluaciones || {}, updatedAt: a?.actualizado_en || null } };
   });
