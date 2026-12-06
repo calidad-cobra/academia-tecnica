@@ -311,6 +311,21 @@ main { padding-block: 64px 88px }
 .chips { display: flex; flex-wrap: wrap; gap: 6px }
 .chip { font: 600 11.5px/1 var(--mono); padding: 5px 7px; background: #eceef2; color: var(--ink); white-space: nowrap }
 .chip.no { background: #fbe3e1; color: #8c1d16 }
+/* Requieren atención resumido (usuario, 05-12): una línea por persona, alto fijo y filtros */
+.table.detalle.atencion { max-height: min(60vh, 460px) }
+.table.atencion td { padding-top: 9px; padding-bottom: 9px; vertical-align: top }
+.table.atencion table { min-width: 860px }
+.table.atencion td.n { white-space: nowrap }
+.table.detalle.atencion th:first-child, .table.detalle.atencion td:first-child { min-width: 250px; max-width: 320px }
+/* Registro de ingresos resumido (usuario, 05-12) */
+.table.detalle.ingresos { max-height: min(60vh, 420px) }
+.table.ingresos td { padding-top: 10px; padding-bottom: 10px; white-space: nowrap }
+.sinini summary { cursor: pointer; white-space: nowrap; color: var(--ink) }
+.sinini summary b { display: inline-block; min-width: 26px; margin-right: 4px; padding: 2px 6px; background: #eceef2; text-align: center }
+.sinini summary span { margin-left: 8px; color: var(--blue); text-decoration: underline; font-size: 13px }
+.sinini[open] summary span { display: none }
+.sinini .chips { margin-top: 8px; max-width: 520px }
+.at-botones { margin-bottom: 12px }
 
 /* ---- ingreso ---- */
 body.locked nav.tabs, body.locked .who, body.locked #hero-slot { display: none }
@@ -6019,25 +6034,71 @@ function pendientes(t, cols) {
   return { no, sin };
 }
 function viewAtencion(equipo, cols) {
-  const filas = equipo.map(t => ({ t, ...pendientes(t, cols) })).filter(f => f.no.length || f.sin.length)
+  const todas = equipo.map(t => ({ t, ...pendientes(t, cols), total: cols.filter(c => estadoCurso(t, c) !== "na").length })).filter(f => f.no.length || f.sin.length)
     .sort((a, b) => b.no.length - a.no.length || b.sin.length - a.sin.length || a.t.nombre.localeCompare(b.t.nombre));
-  return `<section><div class="sec-title"><h2>Técnicos que requieren <b>atención</b></h2><p>Reprobaron alguna prueba o no han comenzado algún curso. Haz clic en un nombre para ver sus evaluaciones.</p></div>
-    ${filas.length ? `<div class="panel table"><table><thead><tr><th>Técnico</th><th>Operación</th><th>Reprobó la prueba</th><th>Sin iniciar</th><th>Última actividad</th></tr></thead><tbody>
-    ${filas.map(({ t, no, sin }) => `<tr><td><button type="button" class="link" data-detalle="${t.id}">${esc(t.nombre)}</button></td><td>${opNombre(t.operacion)}</td>
+  const grupos = [["", "Todos", () => true], ["no", "Reprobaron la prueba", f => f.no.length], ["nunca", "Sin actividad", f => !f.t.p.updatedAt]];
+  const ver = grupos.find(g => g[0] === (S.atFiltro || "")) || grupos[0];
+  const filas = todas.filter(ver[2]);
+  return `<section data-atencion><div class="sec-title"><h2>Técnicos que requieren <b>atención</b></h2><p>Reprobaron alguna prueba o no han comenzado algún curso. Haz clic en un nombre para ver sus evaluaciones.</p></div>
+    <div class="filters at-botones"><div class="ed-cursos" role="group" aria-label="Mostrar">${grupos.map(([k, n, f]) => `<button type="button" class="btn ${ver[0] === k ? "primary" : ""}" data-at="${k}" aria-pressed="${ver[0] === k}">${n} (${todas.filter(f).length})</button>`).join("")}</div></div>
+    <div class="filters" style="margin-bottom:14px">${viewFiltrosPersona()}<button type="button" class="btn primary" data-excel ${S.descargando ? "disabled" : ""}>${S.descargando ? "Preparando…" : "Exportar a Excel"}</button></div>
+    ${filas.length ? `<div class="panel table detalle atencion" tabindex="0"><table><thead><tr><th>Técnico</th><th>Operación</th><th>Reprobó la prueba</th><th>Sin iniciar</th><th>Última actividad</th></tr></thead><tbody>
+    ${filas.map(({ t, no, sin, total }) => `<tr><td><button type="button" class="link" data-detalle="${t.id}">${esc(t.nombre)}</button></td><td>${opNombre(t.operacion)}</td>
       <td><div class="chips">${no.map(x => `<span class="chip no" title="${esc(x.c.title)}">${x.c.code}${x.nota != null ? " · " + x.nota + "%" : ""}</span>`).join("") || "—"}</div></td>
-      <td><div class="chips">${sin.map(c => `<span class="chip" title="${esc(c.title)}">${c.code}</span>`).join("") || "—"}</div></td>
+      <td>${sin.length ? `<details class="sinini"><summary><b>${sin.length}</b> ${sin.length === total ? "cursos: todos" : "de " + total + " cursos"}<span>ver cuáles</span></summary><div class="chips">${sin.map(c => `<span class="chip" title="${esc(c.title)}">${c.code}</span>`).join("")}</div></details>` : "—"}</td>
       <td class="n">${t.p.updatedAt ? fmtDate(t.p.updatedAt) : "Nunca"}</td></tr>`).join("")}
-    </tbody></table></div>` : `<div class="empty">Todo el equipo comenzó sus cursos y nadie tiene pruebas reprobadas.</div>`}</section>`;
+    </tbody></table></div>` : `<div class="empty">${todas.length ? "Nadie en este grupo." : "Todo el equipo comenzó sus cursos y nadie tiene pruebas reprobadas."}</div>`}</section>`;
+}
+// Registro de ingresos: resumen por persona (o cada ingreso), con filtros y Excel (usuario, 05-12).
+function filasIngresos() {
+  const porRut = Object.fromEntries(S.team.map(t => [t.rut, t]));
+  const q = (S.ingBuscar || "").trim().toLowerCase();
+  const hayFiltro = FILTROS_PERSONA.some(([k]) => S.persona?.[k]);
+  return (S.ingresos || []).filter(x => {
+    const p = x.perfiles || {}, t = porRut[p.rut];
+    return (!q || (p.nombre || "").toLowerCase().includes(q))
+      && (!hayFiltro || (t && FILTROS_PERSONA.every(([k]) => !S.persona?.[k] || t[k] === S.persona[k])));
+  });
+}
+function ingresosPorPersona(lista) {
+  const m = new Map();
+  for (const x of lista) {
+    const p = x.perfiles || {}, k = p.rut || p.nombre || "—";
+    if (!m.has(k)) m.set(k, { p, n: 0, ultimo: x.fecha, equipos: new Set() });
+    const f = m.get(k); f.n++; if (x.dispositivo) f.equipos.add(x.dispositivo); if (x.fecha > f.ultimo) f.ultimo = x.fecha;
+  }
+  return [...m.values()].sort((a, b) => b.ultimo.localeCompare(a.ultimo));
 }
 function viewIngresos() {
-  const ing = S.ingresos || [];
-  return `<section>
+  const total = (S.ingresos || []).length, lista = filasIngresos(), personas = ingresosPorPersona(lista);
+  const cada = S.ingVista === "cada";
+  return `<section data-ingresos>
     <div class="sec-title"><h2>Registro de <b>ingresos</b></h2></div>
-    <p style="margin:-14px 0 18px;color:var(--muted)">Últimos ${ing.length} ingresos. Solo los administradores ven esta sección.</p>
-    ${ing.length ? `<div class="panel table"><table><thead><tr><th>Fecha y hora</th><th>Nombre</th><th>RUT</th><th>Rol</th><th>Dispositivo</th></tr></thead><tbody>
-      ${ing.map(r => `<tr><td class="n">${fmtFechaHora(r.fecha)}</td><td>${esc(r.perfiles?.nombre || "—")}</td><td class="n">${esc(rutFormato(r.perfiles?.rut || ""))}</td><td>${esc(r.perfiles?.rol || "")}</td><td>${esc(r.dispositivo || "")}</td></tr>`).join("")}
-      </tbody></table></div>` : `<div class="empty">Todavía no hay ingresos registrados.</div>`}
+    <p style="margin:-14px 0 18px;color:var(--muted)">Últimos ${total} ingresos. Solo los administradores ven esta sección.</p>
+    ${total ? `<div class="filters at-botones"><div class="ed-cursos" role="group" aria-label="Mostrar">${[["", `Por persona (${personas.length})`], ["cada", `Cada ingreso (${lista.length})`]].map(([k, n]) => `<button type="button" class="btn ${(S.ingVista || "") === k ? "primary" : ""}" data-ing="${k}" aria-pressed="${(S.ingVista || "") === k}">${n}</button>`).join("")}</div></div>
+    <div class="filters" style="margin-bottom:14px"><input id="ing-buscar" type="search" placeholder="Buscar por nombre" value="${esc(S.ingBuscar || "")}" aria-label="Buscar en los ingresos">${viewFiltrosPersona()}<button type="button" class="btn primary" data-excel-ing>Exportar a Excel</button></div>
+    ${lista.length ? `<div class="panel table detalle ingresos" tabindex="0"><table>${cada
+      ? `<thead><tr><th>Nombre</th><th>Fecha y hora</th><th>RUT</th><th>Rol</th><th>Dispositivo</th></tr></thead><tbody>${lista.map(x => `<tr><td>${esc(x.perfiles?.nombre || "—")}</td><td class="n">${fmtFechaHora(x.fecha)}</td><td class="n">${esc(rutFormato(x.perfiles?.rut || ""))}</td><td>${esc(x.perfiles?.rol || "")}</td><td>${esc(x.dispositivo || "")}</td></tr>`).join("")}</tbody>`
+      : `<thead><tr><th>Nombre</th><th>Ingresos</th><th>Último ingreso</th><th>RUT</th><th>Rol</th><th>Dispositivo</th></tr></thead><tbody>${personas.map(f => `<tr><td>${esc(f.p.nombre || "—")}</td><td class="n">${f.n}</td><td class="n">${fmtFechaHora(f.ultimo)}</td><td class="n">${esc(rutFormato(f.p.rut || ""))}</td><td>${esc(f.p.rol || "")}</td><td>${esc([...f.equipos].join(", "))}</td></tr>`).join("")}</tbody>`}</table></div>`
+      : `<div class="empty">Ningún ingreso coincide con la búsqueda.</div>`}` : `<div class="empty">Todavía no hay ingresos registrados.</div>`}
   </section>`;
+}
+async function excelIngresos() {
+  try {
+    await cargarXLSX();
+    const lista = filasIngresos();
+    const fila = p => ({ "Nombre": p?.nombre || "", "RUT": rutFormato(p?.rut || ""), "Rol": p?.rol || "" });
+    const wb = XLSX.utils.book_new();
+    const h1 = XLSX.utils.json_to_sheet(ingresosPorPersona(lista).map(f => ({ ...fila(f.p), "Ingresos": f.n, "Último ingreso": fmtFechaHora(f.ultimo), "Dispositivo": [...f.equipos].join(", ") })));
+    h1["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 12 }, { wch: 10 }, { wch: 22 }, { wch: 24 }];
+    XLSX.utils.book_append_sheet(wb, h1, "Por persona");
+    const h2 = XLSX.utils.json_to_sheet(lista.map(x => ({ "Fecha y hora": fmtFechaHora(x.fecha), ...fila(x.perfiles), "Dispositivo": x.dispositivo || "" })));
+    h2["!cols"] = [{ wch: 22 }, { wch: 32 }, { wch: 14 }, { wch: 12 }, { wch: 24 }];
+    XLSX.utils.book_append_sheet(wb, h2, "Cada ingreso");
+    XLSX.writeFile(wb, `academia-ingresos-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch {
+    S.aviso = "No se pudo generar el Excel. Revisa tu conexión e inténtalo de nuevo."; render();
+  }
 }
 function cargarXLSX() {
   if (window.XLSX) return Promise.resolve();
@@ -6122,7 +6183,7 @@ async function loadTeam() {
     return { ...p, p: { lessons: a?.lecciones || {}, quiz: a?.evaluaciones || {}, updatedAt: a?.actualizado_en || null } };
   });
   if (S.me?.rol === "admin") {
-    const { data: ing } = await sb.from("ingresos").select("fecha, dispositivo, perfiles(nombre, rut, rol)").order("fecha", { ascending: false }).limit(50);
+    const { data: ing } = await sb.from("ingresos").select("fecha, dispositivo, perfiles(nombre, rut, rol)").order("fecha", { ascending: false }).limit(500);
     S.ingresos = ing || [];
   }
   S.teamLoaded = true;
@@ -6254,6 +6315,8 @@ function onClick(e) {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.reset) return restablecer(t.dataset.reset, t.dataset.nombre);
   if (t.hasAttribute("data-excel")) return descargarExcel();
+  if (t.hasAttribute("data-excel-ing")) return excelIngresos();
+  if (t.dataset.ing != null) { S.ingVista = t.dataset.ing; render(); return; }
   if (t.dataset.usEditar) { us().editId = t.dataset.usEditar; render(); return; }
   if (t.hasAttribute("data-us-cancelar")) { us().editId = null; render(); return; }
   if (t.dataset.usGuardar) return guardarUsuario(t.dataset.usGuardar);
@@ -6269,6 +6332,7 @@ function onClick(e) {
   if (t.dataset.usNiv != null) { us().nivel = t.dataset.usNiv; render(); return; }
   if (t.dataset.detalle) return abrirDetalle(t.dataset.detalle);
   if (t.dataset.op != null) { S.opFiltro = t.dataset.op; render(); return; }
+  if (t.dataset.at != null) { S.atFiltro = t.dataset.at; render(); return; }
   if (t.dataset.niv != null) { S.nivFiltro = t.dataset.niv; render(); return; }
   if (t.dataset.reiniciar) return reiniciarIntentos(t.dataset.reiniciar);
   if (t.hasAttribute("data-recargar-prueba")) { S.pruebaCurso = null; render(); return; }
@@ -6287,8 +6351,9 @@ $app.addEventListener("click", e => { if (e.target.matches?.("[data-us-ov]") && 
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.view === "usuarios" && S.us?.modal && !S.us.modal.enviando) { S.us.modal = null; render(); } });
 $hero.addEventListener("click", onClick);
 $app.addEventListener("change", e => { const m = e.target.name?.match(/^q(\d+)$/); if (m) S.answers[+m[1]] = +e.target.value; });
-$app.addEventListener("change", e => { const k = e.target.dataset?.persona; if (k) { (S.persona ||= {})[k] = e.target.value; render(); document.querySelector(`[data-persona="${k}"]`)?.focus({ preventScroll: true }); } });
+$app.addEventListener("change", e => { const k = e.target.dataset?.persona; if (k) { (S.persona ||= {})[k] = e.target.value; const sel = `[data-persona="${k}"]`, i = [...document.querySelectorAll(sel)].indexOf(e.target); render(); document.querySelectorAll(sel)[i]?.focus({ preventScroll: true }); } });
 $app.addEventListener("input", e => {
+  if (e.target.id === "ing-buscar") { S.ingBuscar = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById("ing-buscar"); f.focus(); f.setSelectionRange(pos, pos); }
   if (e.target.id === "f-buscar") { S.filtro = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById("f-buscar"); f.focus(); f.setSelectionRange(pos, pos); }
   if (e.target.id === "us-buscar") {
     // Se guarda lo escrito en los formularios para no perderlo al redibujar la lista
