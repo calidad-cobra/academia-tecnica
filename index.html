@@ -120,8 +120,9 @@ nav.tabs button[aria-current="page"] { color: var(--navy); border-bottom-color: 
 .tile .anillo { background: var(--white); z-index: 1 }
 .tile .anillo.done { background: var(--navy) }
 .tile .anillo.done > svg:not(.arc) { stroke: #ffffff }
-.capsulas { margin-top: 28px; background: var(--white); padding: 30px 24px 32px }
-.capsulas .sec-title { margin-top: 0 }
+.capsulas { margin-top: 28px; background: var(--white); padding: 20px 24px 28px }
+.capsulas .sec-title { margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); justify-content: flex-start }
+.capsulas .sec-title h2 { font-size: 22px; text-transform: none; letter-spacing: 0 }
 .caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px }
 .cap { display: flex; flex-direction: column; text-align: left; padding: 0; background: var(--white); border: 1px solid var(--line); border-top: 2px solid var(--amber); cursor: pointer; min-width: 0 }
 .cap:hover { box-shadow: 0 10px 28px rgba(0, 31, 77, .14) }
@@ -274,6 +275,20 @@ main { padding-block: 64px 88px }
 .panel { background: var(--white) }
 .table { overflow-x: auto }
 .table table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px }
+/* Detalle por persona (usuario, 05-12): nombre y encabezado fijos, barras siempre a la vista */
+.table.detalle { overflow: auto; max-height: min(70vh, 640px) }
+.table.detalle table { border-collapse: separate; border-spacing: 0 }
+.table.detalle thead th { position: sticky; top: 0; z-index: 2; background: var(--navy); color: #fff; box-shadow: inset 0 -2px 0 var(--blue); white-space: nowrap }
+.table.detalle th:first-child, .table.detalle td:first-child:not([colspan]) { position: sticky; left: 0; min-width: 170px; max-width: 230px; box-shadow: 3px 0 6px rgba(0, 30, 70, .12) }
+.table.detalle td:first-child:not([colspan]) { z-index: 1; background: var(--white) }
+.table.detalle th:first-child { z-index: 3; box-shadow: inset 0 -2px 0 var(--blue), 3px 0 6px rgba(0, 30, 70, .12) }
+.table.detalle tbody tr:hover td { background: #f5f8fd }
+.table.detalle::-webkit-scrollbar { width: 14px; height: 14px }
+.table.detalle::-webkit-scrollbar-track { background: #e6ecf5 }
+.table.detalle::-webkit-scrollbar-thumb { background: #7f9cc7; border: 3px solid #e6ecf5; border-radius: 8px }
+.table.detalle::-webkit-scrollbar-thumb:hover { background: var(--blue) }
+.mover { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 13px }
+.mover .btn { padding: 4px 16px; min-height: 0 }
 .table th, .table td { padding: 13px 20px; border-bottom: 1px solid var(--line); text-align: left }
 .table th { background: var(--navy); color: #ffffff; font: 600 11px/1.3 var(--font); text-transform: uppercase; letter-spacing: .1em }
 .table td.n { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums }
@@ -992,7 +1007,7 @@ const TODOS_LOS_CURSOS = [
       <ol>
         <li><strong>Conexión desde CTO:</strong> se realiza bajo normativa vigente, reutilizando el drop óptico existente solo si se encuentra en perfectas condiciones mecánicas y de potencia.</li>
         <li><strong>Sujeción del drop:</strong> fijación exterior con tensores y soporte drop adecuados según norma.</li>
-        <li><strong>Reserva exterior obligatoria:</strong> antes de ingresar el drop al domicilio (por ductos o a la vista en fachada o piece rack), se debe dejar una <strong>reserva de 2 metros con cable autosoportante</strong>, conformada en <strong>4 vueltas de unos 15 cm de diámetro</strong> para futuras mantenciones.</li>
+        <li><strong>Reserva exterior obligatoria:</strong> antes de ingresar el drop al domicilio (por ductos o a la vista en fachada o piece rack), se debe dejar una <strong>reserva de 2 metros de drop, sin el autosoportante</strong>, conformada en <strong>4 vueltas de unos 15 cm de diámetro</strong> para futuras mantenciones. En el pierce rack se hace <strong>solo un corte al autosoportante, sin retirarlo</strong>: se retira antes de la reserva.</li>
         <li><strong>Reserva técnica en cambio de sentido:</strong> en el muro interior, antes del tramo final, se conformarán <strong>2 vueltas de reserva de 10 a 15 cm de diámetro</strong> en el cambio de sentido (horizontal a vertical), fijas al muro.</li>
         <li><strong>Última fijación:</strong> se realiza a una altura de <strong>30 cm del suelo</strong> mediante <strong>2 clavos aislados de 5 mm o 2 corchetes tipo U</strong>.</li>
         <li><strong>Drop libre y conector:</strong> posterior a la última fijación, se dejarán exactamente <strong>1,5 metros de drop libre</strong>, en cuyo extremo se arma el conector de campo SC/APC.</li>
@@ -4898,11 +4913,11 @@ ip ospf dead-interval 40</code></pre>
       <h3>Regla de conexión y cableado UTP</h3>
       <ul>
         <li>Los decodificadores van por cable Ethernet al HGU, y los puertos LAN del HGU tienen prioridad para decodificadores y repetidor.</li>
-        <li>Se usa WiFi 5 GHz solo si faltan puertos disponibles o si el cliente lo solicita y firma la carta de renuncia a la responsabilidad, con un máximo de dos decodificadores por WiFi y nunca cuando la instalación es de un solo decodificador.</li>
+        <li>Se usa WiFi 5 GHz solo si faltan puertos disponibles o si el cliente lo solicita y firma la excepción de responsabilidad, con un máximo de dos decodificadores por WiFi y nunca cuando la instalación es de un solo decodificador.</li>
         <li>El cable de red UTP debe ser categoría 5e o superior, con conector RJ45 armado bajo norma T568A.</li>
       </ul>
       <figure><img src="Imagenes/modems/mod_09_escenarios_decos_utp.jpg" alt="Escenario de decodificadores conectados por cable UTP al HGU"><figcaption>Conexión prioritaria por cable UTP directo a los puertos LAN del HGU.</figcaption></figure>
-      <figure><img src="Imagenes/modems/mod_10_escenario_mixto_ap.jpg" alt="Escenario de excepción con decodificadores cableados, repetidor por UTP y dos decodificadores por WiFi"><figcaption>Escenario de excepción: decodificadores por UTP, repetidor (AP) cableado al HGU y dos decodificadores por WiFi desde el repetidor (máximo dos por WiFi si faltan puertos o con carta de renuncia; nunca cuando es uno solo).</figcaption></figure>
+      <figure><img src="Imagenes/modems/mod_10_escenario_mixto_ap.jpg" alt="Escenario de excepción con decodificadores cableados, repetidor por UTP y dos decodificadores por WiFi"><figcaption>Escenario de excepción: decodificadores por UTP, repetidor (AP) cableado al HGU y dos decodificadores por WiFi desde el repetidor (máximo dos por WiFi si faltan puertos o con excepción de responsabilidad firmada; nunca cuando es uno solo).</figcaption></figure>
       <figure><img src="Imagenes/modems/mod_12_norma_t568a.jpg" alt="Esquema de pines norma T568A para cable UTP RJ45"><figcaption>Código de colores para conector RJ45: utiliza norma T568A en cable UTP categoría 5e o superior.</figcaption></figure>
       <h3>Señal mínima RSSI y medición</h3>
       <ul>
@@ -4942,7 +4957,7 @@ ip ospf dead-interval 40</code></pre>
       <h3>Enrolamiento NFC y reservas</h3>
       <ul>
         <li>Utiliza la tecnología NFC a través de la aplicación Toolbox para enrolar, identificar y actualizar datos de la instalación o reparación de fibra óptica.</li>
-        <li>Antes de ingresar al domicilio (fachada o piece rack en FTTH) deja una reserva de 2 metros con autosoportante en 4 vueltas de 15 cm aproximadamente para futuras mantenciones; en FTTA deja 2 metros en el shaft tras la CDOI en 4 vueltas de 15 cm aproximadamente.</li>
+        <li>Antes de ingresar al domicilio (fachada o piece rack en FTTH) deja una reserva de 2 metros de drop, sin el autosoportante, en 4 vueltas de 15 cm aproximadamente para futuras mantenciones (en el pierce rack solo se corta el autosoportante, sin retirarlo, y se retira antes de la reserva); en FTTA deja 2 metros en el shaft tras la CDOI en 4 vueltas de 15 cm aproximadamente.</li>
       </ul>
     ` },
     { id: "drop_reutilizacion", title: "6. Drop: reutilización", min: 7, html: `
@@ -5018,6 +5033,30 @@ ip ospf dead-interval 40</code></pre>
       <tr><td>CTO y CDOI</td><td class="n">−18 a −24 dBm</td></tr>
       <tr><td>Domicilio (conector a la HGU u ONT)</td><td class="n">hasta −26 dBm</td></tr>
       <tr><td>Pérdida entre la CTO y el domicilio</td><td class="n">máximo 2 dB</td></tr></table></div>` }
+  ] },
+{
+  id: "capinstalacion", op: "tigo", code: "CAP-02", capsula: true, color: "--f3", fiber: "Verde", short: "Instalación interior",
+  portada: "Imagenes/capsulas/instalacion.jpg",
+  title: "Instalación interior",
+  summary: "De la CTO al cliente: corte en el autosoportante, pasamuros, potencias, decos, repetidor y FATC.",
+  lessons: [
+    { id: "video", title: "Video y lo que no se te puede olvidar", min: 11, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1253000630?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Videocápsula Instalación interior" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>Antes de instalar, mide en la CTO con la <strong>sonda</strong> y deja el drop con su <strong>tazo</strong>.</li>
+        <li>En el pierce rack haz <strong>solo un corte al autosoportante, sin retirarlo</strong>; lo retiras antes de la reserva.</li>
+        <li>El drop <strong>no pasa sobre la casa ni el terreno de un vecino</strong>.</li>
+        <li>Reserva de <strong>2 m</strong> en 4 vueltas, haciendo de gotero antes de entrar.</li>
+        <li>Perfora desde adentro con <strong>broca 8x200</strong> (de concreto o de madera) y pon <strong>pasamuros en ambos lados</strong>.</li>
+        <li>Sin guardapolvo, a <strong>10 cm del suelo</strong>. Fibra fijada cada <strong>40 cm</strong>. <strong>Prohibido</strong> el entretecho.</li>
+        <li>Mide el enchufe antes de conectar: entre neutro y tierra, <strong>no más de 2 V</strong>.</li>
+        <li>Máximo <strong>5 decos</strong>, el primero por cable y no más de <strong>2 por Wi-Fi</strong> (−65 dBm o mejor).</li>
+        <li>Repetidor <strong>cableado</strong>; por Wi-Fi solo si el cliente lo exige y firma la <strong>excepción de responsabilidad</strong>.</li>
+      </ul>
+      <div class="spec"><table><tr><th>Dónde mides</th><th>Límite</th></tr>
+      <tr><td>CTO</td><td class="n">−18 a −24 dBm</td></tr>
+      <tr><td>Domicilio (conector a la HGU)</td><td class="n">hasta −26 dBm</td></tr>
+      <tr><td>Pérdida entre la CTO y el domicilio</td><td class="n">máximo 2 dB</td></tr></table></div>` }
   ] }
 ];
 /* Glosario general de la Academia (usuario, 28-10-2026). Un término por línea y en orden alfabético por "t".
@@ -5036,7 +5075,7 @@ const GLOSARIO = [
   { t: "AudioCodes", que: "Fabricante de equipos gateway de voz corporativos que enrutan llamadas telefónicas sobre la red de datos.", ej: "Conectar el cable de red UTP entre el computador del técnico y la entrada Ethernet del CPE AudioCodes.", c: ["altovalor"] },
   { t: "Bandeja de empalme", que: "Compartimento interior en cajas o mufas ópticas donde se alojan, ordenan y protegen las fusiones y empalmes de fibra.", ej: "Las fibras empalmadas con protector SMOUV se encastran en las ranuras de la bandeja de la CTO.", c: ["fusion"] },
   { t: "BGP", que: "Protocolo de enrutamiento dinámico exterior que intercambia información de rutas entre sistemas autónomos en Internet.", ej: "Supervisar las rutas aprendidas por el router de borde para verificar la salida hacia las redes externas.", c: ["altovalor"] },
-  { t: "Cable Drop", que: "Cable monomodo de acometida exterior o interior utilizado para conectar al cliente desde la CTO o CDOI hasta la roseta del domicilio.", ej: "Se tiende el cable drop por la fachada cuidando de no exceder los vanos máximos.", c: ["her", "ftth", "conectores", "fusion"] },
+  { t: "Cable Drop", que: "Cable monomodo de acometida exterior o interior utilizado para conectar al cliente desde la CTO o CDOI hasta el domicilio del cliente.", ej: "Se tiende el cable drop por la fachada cuidando de no exceder los vanos máximos.", c: ["her", "ftth", "conectores", "fusion"] },
   { t: "CAP", que: "Cable de acceso principal utilizado para la distribución vertical e interconexión de enlaces en edificios corporativos.", ej: "Tender el cable de acceso principal por la escalerilla hacia el distribuidor de la sala de comunicaciones.", c: ["altovalor"] },
   { t: "CDOI (Caja de Distribución Óptica Interior)", que: "Caja de distribución óptica ubicada en shafts o áreas técnicas de edificios para conectar departamentos en redes FTTA.", ej: "El técnico abre la CDOI del piso 4 para conectar el conector del cliente en su puerto asignado.", c: ["ftth", "conectores", "fusion"] },
   { t: "CHAP (Challenge Handshake Authentication Protocol)", que: "Protocolo de autenticación punto a punto que valida credenciales mediante un desafío sin enviar contraseñas en texto plano.", ej: "Autenticar la sesión PPPoE en la interfaz WAN del router corporativo frente al servidor del proveedor.", c: ["altovalor"] },
@@ -5325,7 +5364,7 @@ function viewCursos() {
 function seccionCapsulas() {
   if (!capsulas().length) return "";
   return `<section class="capsulas" aria-label="Videocápsulas">
-      <div class="sec-title"><h2><b>Videocápsulas</b></h2><p>Un video breve y su prueba</p></div>
+      <div class="sec-title"><h2>Video<b>cápsulas</b></h2></div>
       <div class="caps">${capsulas().map(c => { const st = courseStats(S.progress, c); return `
         <button class="cap" data-open="${c.id}" title="${esc(c.summary)}">
           <span class="cap-img"><img src="${c.portada}" alt="" loading="lazy"><i aria-hidden="true"></i></span>
@@ -5694,8 +5733,18 @@ function viewAvance() {
 }
 
 // Equipo según los filtros de operación y de nivel (técnico, supervisor o administrador).
+// Filtros por zona, empresa y supervisor (usuario, 05-12). Los datos salen de public.perfiles.
+const FILTROS_PERSONA = [["zona", "Zona", "Todas las zonas"], ["empresa", "Empresa", "Todas las empresas"], ["supervisor", "Supervisor", "Todos los supervisores"]];
+const datosPersona = t => Object.fromEntries(FILTROS_PERSONA.map(([k, n]) => [n, t[k] || ""]));
 function equipoFiltrado(op = S.opFiltro) {
-  return S.team.filter(t => (!op || t.operacion === op) && (!S.nivFiltro || t.rol === S.nivFiltro));
+  return S.team.filter(t => (!op || t.operacion === op) && (!S.nivFiltro || t.rol === S.nivFiltro)
+    && FILTROS_PERSONA.every(([k]) => !S.persona?.[k] || t[k] === S.persona[k]));
+}
+function viewFiltrosPersona() {
+  return FILTROS_PERSONA.map(([k, n, todos]) => {
+    const vals = [...new Set(S.team.map(t => t[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    return vals.length ? `<select data-persona="${k}" aria-label="Filtrar por ${n.toLowerCase()}"><option value="">${todos}</option>${vals.map(v => `<option value="${esc(v)}" ${S.persona?.[k] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : "";
+  }).join("");
 }
 const NIVELES_PL = { tecnico: "Técnicos", supervisor: "Supervisores", admin: "Administradores" };
 const puedoRestablecer = t => t.id !== S.me?.id && (S.me?.rol === "admin" || t.rol === "tecnico");
@@ -5725,8 +5774,9 @@ function viewPanel() {
       ${viewGrafico(equipo, cols)}
       ${viewAtencion(equipo, cols)}
       <section><div class="sec-title"><h2>Detalle por <b>persona</b></h2><p>La nota es la mejor de su evaluación. En "Ver notas y respuestas" están sus notas y en qué preguntas falló en su último intento.</p></div>
-      <div class="filters" style="margin-bottom:18px"><input id="f-buscar" type="search" placeholder="Buscar por nombre o RUT" value="${esc(S.filtro)}" aria-label="Buscar persona"></div>
-      <div class="panel table"><table><thead><tr><th>Nombre</th><th>RUT</th><th>Nivel</th><th>Operación</th>${cols.map(c => `<th>${c.code}</th>`).join("")}<th>Total</th><th>Última actividad</th><th>Evaluaciones</th><th>Clave</th></tr></thead><tbody>
+      <div class="filters" style="margin-bottom:18px"><input id="f-buscar" type="search" placeholder="Buscar por nombre o RUT" value="${esc(S.filtro)}" aria-label="Buscar persona">${viewFiltrosPersona()}<button type="button" class="btn primary" data-excel ${S.descargando ? "disabled" : ""}>${S.descargando ? "Preparando…" : "Exportar a Excel"}</button></div>
+      <div class="mover"><span>Mover columnas</span><button type="button" class="btn" aria-label="Ver columnas anteriores" onclick="this.closest('section').querySelector('.detalle').scrollBy({ left: -420, behavior: 'smooth' })">←</button><button type="button" class="btn" aria-label="Ver columnas siguientes" onclick="this.closest('section').querySelector('.detalle').scrollBy({ left: 420, behavior: 'smooth' })">→</button></div>
+      <div class="panel table detalle" tabindex="0"><table><thead><tr><th>Nombre</th><th>RUT</th><th>Nivel</th><th>Operación</th>${cols.map(c => `<th title="${esc(c.title)}">${c.code}</th>`).join("")}<th>Total</th><th>Última actividad</th><th>Evaluaciones</th><th>Clave</th></tr></thead><tbody>
       ${rows.length ? rows.map(({ t, o }) => `<tr>
         <td><button type="button" class="link" data-detalle="${t.id}" title="Ver notas y respuestas">${esc(t.nombre)}</button></td><td class="n">${esc(rutFormato(t.rut))}</td><td>${NIVELES[t.rol] || "—"}</td><td>${opNombre(t.operacion)}</td>
         ${cols.map(c => { if (c.op && t.operacion && c.op !== t.operacion) return `<td class="n" style="color:var(--muted)" title="No corresponde a su operación">—</td>`; const st = courseStats(t.p, c), r = S.res?.[t.id]?.[c.id]; return `<td class="n"><span class="mini"><i style="width:${st.pct}%;background:var(${c.color})"></i></span>${st.passed ? "✓" : st.pct + "%"}${r ? `<br><small style="color:${r.aprobado ? "var(--ok, #2e7d32)" : "var(--bad, #b3261e)"}" title="Mejor nota de la evaluación">Nota ${r.mejor_nota}%</small>` : ""}</td>`; }).join("")}
@@ -6003,7 +6053,7 @@ async function descargarExcel() {
     const op = S.opFiltro, cols = op ? cursosDe(op) : TODOS_LOS_CURSOS;
     const equipo = equipoFiltrado(op);
     const avance = equipo.map(t => {
-      const fila = { "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Operación": t.operacion ? opNombre(t.operacion) : "" };
+      const fila = { "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Operación": t.operacion ? opNombre(t.operacion) : "", ...datosPersona(t) };
       for (const c of cols) {
         const e = estadoCurso(t, c), nota = S.res?.[t.id]?.[c.id]?.mejor_nota;
         fila[`${c.code} ${c.title}`] = e === "na" ? "No aplica" : e === "ok" ? "Aprobado" : e === "no" ? `Reprobó la prueba (${nota}%)` : courseStats(t.p, c).pct + "%";
@@ -6014,7 +6064,7 @@ async function descargarExcel() {
     });
     const atencion = equipo.map(t => ({ t, ...pendientes(t, cols) })).filter(f => f.no.length || f.sin.length)
       .sort((a, b) => b.no.length - a.no.length || b.sin.length - a.sin.length || a.t.nombre.localeCompare(b.t.nombre))
-      .map(({ t, no, sin }) => ({ "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Operación": t.operacion ? opNombre(t.operacion) : "",
+      .map(({ t, no, sin }) => ({ "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Operación": t.operacion ? opNombre(t.operacion) : "", ...datosPersona(t),
         "Reprobó la prueba": no.map(x => `${x.c.code} ${x.c.short} (${x.nota}%)`).join(", "), "Sin iniciar": sin.map(c => `${c.code} ${c.short}`).join(", "),
         "Última actividad": t.p.updatedAt ? fmtFechaHora(t.p.updatedAt) : "Nunca" }));
     const [{ data: res }, { data: pqs }] = await Promise.all([
@@ -6025,27 +6075,27 @@ async function descargarExcel() {
     const pq = Object.fromEntries((pqs || []).map(q => [q.id, q]));
     const mios = (res || []).filter(r => porId[r.usuario_id]);
     const evals = mios.map(r => { const t = porId[r.usuario_id], c = course(r.curso_id);
-      return { "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Curso": c ? `${c.code} ${c.title}` : r.curso_id, "Mejor nota": r.mejor_nota + "%", "Aprobado": r.aprobado ? "Sí" : "No", "Intentos": r.intentos, "Última nota": r.ultima_nota == null ? "" : r.ultima_nota + "%", "Último intento": r.fecha_ultimo ? fmtFechaHora(r.fecha_ultimo) : "" }; })
+      return { "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", ...datosPersona(t), "Curso": c ? `${c.code} ${c.title}` : r.curso_id, "Mejor nota": r.mejor_nota + "%", "Aprobado": r.aprobado ? "Sí" : "No", "Intentos": r.intentos, "Última nota": r.ultima_nota == null ? "" : r.ultima_nota + "%", "Último intento": r.fecha_ultimo ? fmtFechaHora(r.fecha_ultimo) : "" }; })
       .sort((a, b) => a["Nombre"].localeCompare(b["Nombre"]) || a["Curso"].localeCompare(b["Curso"]));
     // Preguntas que cada persona falló en su último intento (pedido del usuario, 22-10-2026).
     const fallas = mios.flatMap(r => { const t = porId[r.usuario_id], c = course(r.curso_id);
       return (r.ultimas_respuestas || []).filter(x => !x.ok).map(x => { const q = pq[x.p];
-        return { "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Curso": c ? `${c.code} ${c.title}` : r.curso_id,
+        return { "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", ...datosPersona(t), "Curso": c ? `${c.code} ${c.title}` : r.curso_id,
           "Pregunta": q ? q.enunciado : "Pregunta eliminada", "Respondió": q && x.e != null ? (q.alternativas[x.e] ?? "") : "Sin respuesta",
           "Correcta": q ? (q.alternativas[q.correcta] ?? "") : "", "Último intento": r.fecha_ultimo ? fmtFechaHora(r.fecha_ultimo) : "" }; }); })
       .sort((a, b) => a["Nombre"].localeCompare(b["Nombre"]) || a["Curso"].localeCompare(b["Curso"]));
     const wb = XLSX.utils.book_new();
     const h1 = XLSX.utils.json_to_sheet(avance.length ? avance : [{ "Nombre": "Sin usuarios registrados" }]);
-    h1["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, ...cols.map(() => ({ wch: 24 })), { wch: 13 }, { wch: 18 }];
+    h1["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, ...cols.map(() => ({ wch: 24 })), { wch: 13 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h1, "Avance");
     const h2 = XLSX.utils.json_to_sheet(atencion.length ? atencion : [{ "Nombre": "Nadie requiere atención: todos comenzaron sus cursos y no hay pruebas reprobadas" }]);
-    h2["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 40 }, { wch: 50 }, { wch: 18 }];
+    h2["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 50 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h2, "Requieren atención");
     const h3 = XLSX.utils.json_to_sheet(evals.length ? evals : [{ "Nombre": "Sin evaluaciones rendidas" }]);
-    h3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 40 }, { wch: 11 }, { wch: 10 }, { wch: 9 }, { wch: 12 }, { wch: 18 }];
+    h3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 11 }, { wch: 10 }, { wch: 9 }, { wch: 12 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h3, "Evaluaciones");
     const h4 = XLSX.utils.json_to_sheet(fallas.length ? fallas : [{ "Nombre": "Nadie tiene preguntas falladas en su último intento" }]);
-    h4["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 36 }, { wch: 60 }, { wch: 45 }, { wch: 45 }, { wch: 18 }];
+    h4["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 36 }, { wch: 60 }, { wch: 45 }, { wch: 45 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, h4, "Preguntas falladas");
     XLSX.writeFile(wb, `academia-avance-${op ? opNombre(op).toLowerCase() : "todos"}-${new Date().toISOString().slice(0, 10)}.xlsx`);
     S.aviso = "";
@@ -6237,6 +6287,7 @@ $app.addEventListener("click", e => { if (e.target.matches?.("[data-us-ov]") && 
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.view === "usuarios" && S.us?.modal && !S.us.modal.enviando) { S.us.modal = null; render(); } });
 $hero.addEventListener("click", onClick);
 $app.addEventListener("change", e => { const m = e.target.name?.match(/^q(\d+)$/); if (m) S.answers[+m[1]] = +e.target.value; });
+$app.addEventListener("change", e => { const k = e.target.dataset?.persona; if (k) { (S.persona ||= {})[k] = e.target.value; render(); document.querySelector(`[data-persona="${k}"]`)?.focus({ preventScroll: true }); } });
 $app.addEventListener("input", e => {
   if (e.target.id === "f-buscar") { S.filtro = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById("f-buscar"); f.focus(); f.setSelectionRange(pos, pos); }
   if (e.target.id === "us-buscar") {
