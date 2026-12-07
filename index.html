@@ -5108,6 +5108,52 @@ ip ospf dead-interval 40</code></pre>
       <tr><td>CTO</td><td class="n">−18 a −24 dBm</td></tr>
       <tr><td>Domicilio (conector a la HGU)</td><td class="n">hasta −26 dBm</td></tr>
       <tr><td>Pérdida entre la CTO y el domicilio</td><td class="n">máximo 2 dB</td></tr></table></div>` }
+  ] },
+{
+  id: "capsenter", op: "tigo", code: "CAP-03", capsula: true, color: "--f1", fiber: "Azul", short: "Red con el Senter",
+  portada: "Imagenes/capsulas/senter.jpg",
+  title: "Troubleshooting de red con el Senter",
+  summary: "Cinco videos: pruebas por tramos, cable, velocidad, WiFi, HGU y cuándo escalar.",
+  lessons: [
+    { id: "cap1", title: "1. Pruebas de red", min: 9, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1253291906?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Troubleshooting con el Senter, capítulo 1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>Prueba <strong>por tramos</strong>, primero el HGU (<strong>192.168.1.1</strong>) y después internet.</li>
+        <li>Las pruebas están en la app <strong>Test</strong> del Senter (Ping, Tracert, Auto check, Check the terminal).</li>
+        <li>Cambia <strong>una sola cosa a la vez</strong> y anota lo que mides.</li>
+      </ul>` },
+    { id: "cap2", title: "2. Cable y velocidad", min: 8, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1253291853?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Troubleshooting con el Senter, capítulo 2" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>El cable se arma con <strong>T568B en los dos extremos</strong>.</li>
+        <li>El tester solo dice que los hilos llegan en orden; no asegura la velocidad.</li>
+        <li>Si por cable llega a <strong>100 Mbps</strong>, revisa cable, conector y la tarjeta del equipo.</li>
+        <li>Mide la velocidad <strong>por cable</strong>.</li>
+      </ul>` },
+    { id: "cap3", title: "3. WiFi y repetidores", min: 10, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1253291855?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Troubleshooting con el Senter, capítulo 3" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>La velocidad del plan se certifica <strong>por cable</strong>, no por WiFi.</li>
+        <li><strong>5 GHz</strong> es más rápida; <strong>2,4 GHz</strong> llega más lejos.</li>
+        <li>GPT-2741GNAC (WiFi 5) muestra dos redes; GPT-2841 (WiFi 6) una sola.</li>
+        <li>El repetidor va <strong>cableado</strong>.</li>
+      </ul>` },
+    { id: "cap4", title: "4. El HGU y la casa", min: 9, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1253291854?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Troubleshooting con el Senter, capítulo 4" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>Los equipos del cliente <strong>no se tocan</strong>.</li>
+        <li>Con cámaras y DVR compruebas la conexión y abres puertos <strong>en el HGU</strong>.</li>
+        <li>Con router propio, conecta el Senter <strong>directo al HGU</strong>.</li>
+        <li>La potencia se mide con power meter en <strong>1490 nm</strong>.</li>
+      </ul>` },
+    { id: "cap5", title: "5. Cuidados y cuándo escalar", min: 6, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1253291857?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="Troubleshooting con el Senter, capítulo 5" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>Equipo a la vista, ventilado y con el cable sin enrollar.</li>
+        <li>Fibra con curvas suaves, radio mínimo <strong>2 cm</strong>.</li>
+        <li>Escala cuando la falla no está en la casa o tus pruebas por cable ya cumplen.</li>
+        <li>Llama con datos: serie de la ONT, CTO, potencia, ping y velocidad.</li>
+      </ul>` }
   ] }
 ];
 /* Glosario general de la Academia (usuario, 28-10-2026). Un término por línea y en orden alfabético por "t".
