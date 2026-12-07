@@ -6006,6 +6006,7 @@ function viewUsuarios() {
   const cuenta = n => (lista || []).filter(p => p.rol === n && p.activo !== false).length;
   return `<div class="page">
     <div class="page-head"><p class="eyebrow">Usuarios</p><h1>Técnicos, supervisores y <b>administradores</b></h1><p>Crea usuarios de a uno o en grupo. Entran con su RUT y la clave inicial, y al primer ingreso crean su propia clave. Solo los administradores ven esta pestaña.</p></div>
+    <p style="margin:0 0 18px"><a href="https://supervision360.github.io/supervisor/plantel.html" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;background:#003575;color:#fff;border-radius:3px;text-decoration:none;font-weight:600">Plantel de técnicos ↗</a> <span style="opacity:.7;font-size:13px">Se ingresa con tu usuario de administrador del Portal Supervisor.</span></p>
     <div class="stats">
       <div class="stat"><b>${cuenta("tecnico")}</b><span>Técnicos</span></div>
       <div class="stat"><b>${cuenta("supervisor")}</b><span>Supervisores</span></div>
