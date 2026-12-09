@@ -397,6 +397,13 @@ body.locked main { padding: 0 }
 .ed { background: var(--white); padding: clamp(20px, 4vw, 44px) }
 .ed-cfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 24px; margin: 0 0 26px; align-items: end }
 .ed-cfg label { display: flex; flex-direction: column; gap: 7px; font: 600 11px/1.3 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.ed-ag { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px }
+.ed-ag > span { font: 600 11px/1.3 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.ag-multi { display: flex; flex-wrap: wrap; gap: 8px 22px }
+.ag-multi fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px }
+.ag-multi legend { float: left; padding: 0; margin-right: 4px; font: 700 11px/1.6 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--navy) }
+.ag-multi label { display: inline-flex; align-items: center; gap: 6px; font: 400 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); cursor: pointer }
+.ag-multi input { width: 16px; height: 16px; accent-color: var(--navy); margin: 0 }
 .ed-cfg label.chk { flex-direction: row; align-items: center; gap: 10px; font: 400 15px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); padding-bottom: 10px }
 .ed-cfg label.chk input { width: 18px; height: 18px; accent-color: var(--navy) }
 .ed input[type="number"], .ed input[type="text"], .ed textarea { width: 100%; font: 400 16px/1.4 var(--font); padding: 10px 12px; border: 1px solid #b9c0cc; border-radius: 2px; color: var(--ink); background: var(--white) }
@@ -5823,7 +5830,7 @@ function viewMiPerfil() {
   return `<section data-perfil><div class="sec-title"><h2>Mi <b>perfil</b></h2><p>Mantén al día dónde trabajas.</p></div>
     ${S.perfilMsg ? `<p class="banner" role="status" ${S.perfilError ? 'style="border-left-color:var(--bad, #b3261e)"' : ""}>${esc(S.perfilMsg)}</p>` : falta ? `<p class="banner" role="status">Completa tu perfil: agencia, empresa y supervisor.</p>` : ""}
     <form id="perfil-form" class="ed" novalidate><div class="ed-cfg">
-      <label>Agencia<select id="mp-agencia"><option value="">Elige tu agencia</option>${Object.entries(ZONAS_AGENCIAS).map(([z, ags]) => `<optgroup label="${z}">${opciones(ags, p.agencia)}</optgroup>`).join("")}</select></label>
+      ${tec ? "" : `<div class="ed-ag"><span>Agencia (puedes marcar varias)</span>${casillasAg("mp-agencia", p.agencia)}</div>`}${tec ? `<label>Agencia<select id="mp-agencia"><option value="">Elige tu agencia</option>${Object.entries(ZONAS_AGENCIAS).map(([z, ags]) => `<optgroup label="${z}">${opciones(ags, p.agencia)}</optgroup>`).join("")}</select></label>` : ""}
       <label>Zona<input type="text" value="${esc(p.zona || "Sale sola con la agencia")}" disabled></label>
       <label>Empresa${tec ? `<input type="text" id="mp-empresa" list="l-mp-empresas" value="${esc(p.empresa || "")}" placeholder="Nombre de tu empresa" maxlength="60" autocomplete="off"><datalist id="l-mp-empresas">${EMPRESAS.map(e => `<option value="${e}">`).join("")}</datalist>` : `<input type="text" value="${esc(p.empresa || "La asigna el administrador")}" disabled>`}</label>
       <label>Supervisor<input type="text" id="mp-super" value="${esc(p.supervisor || "")}" placeholder="Nombre de tu supervisor" maxlength="80" autocomplete="off"></label>
@@ -5831,13 +5838,13 @@ function viewMiPerfil() {
 }
 async function guardarMiPerfil() {
   if (S.perfilGuardando) return;
-  const d = { p_agencia: document.getElementById("mp-agencia").value, p_empresa: document.getElementById("mp-empresa") ? empresaDesdeTexto(document.getElementById("mp-empresa").value) : null, p_supervisor: document.getElementById("mp-super").value.trim() };
+  const d = { p_agencia: document.getElementById("mp-agencia").matches("select") ? document.getElementById("mp-agencia").value : valAg("mp-agencia"), p_empresa: document.getElementById("mp-empresa") ? empresaDesdeTexto(document.getElementById("mp-empresa").value) : null, p_supervisor: document.getElementById("mp-super").value.trim() };
   S.perfilGuardando = true;
   const { error } = await sb.rpc("mi_perfil_actualizar", d);
   S.perfilGuardando = false; S.perfilError = !!error;
   if (error) S.perfilMsg = /mi_perfil_actualizar|does not exist|Could not find/i.test(error.message) ? "Todavía no se puede guardar: falta activarlo en la base." : "No se pudo guardar. Inténtalo de nuevo.";
   else {
-    Object.assign(S.me, { agencia: d.p_agencia || null, zona: zonaDeAgencia(d.p_agencia) || null, supervisor: d.p_supervisor || null }, S.me.rol === "tecnico" ? { empresa: d.p_empresa || null } : {});
+    Object.assign(S.me, { agencia: d.p_agencia || null, zona: zonasDe(d.p_agencia) || null, supervisor: d.p_supervisor || null }, S.me.rol === "tecnico" ? { empresa: d.p_empresa || null } : {});
     S.perfilMsg = "Perfil actualizado.";
   }
   render(); document.querySelector("[data-perfil]")?.scrollIntoView({ block: "start" });
@@ -5884,12 +5891,14 @@ const FILTROS_PERSONA = [["zona", "Zona", "Todas las zonas"], ["agencia", "Agenc
 const datosPersona = t => Object.fromEntries(FILTROS_PERSONA.map(([k, n]) => [n, t[k] || ""]));
 function equipoFiltrado(op = S.opFiltro) {
   return S.team.filter(t => (!op || t.operacion === op) && (!S.nivFiltro || t.rol === S.nivFiltro)
-    && FILTROS_PERSONA.every(([k]) => !S.persona?.[k] || t[k] === S.persona[k]));
+    && FILTROS_PERSONA.every(([k]) => !S.persona?.[k] || (k === "zona" || k === "agencia" ? listaDe(t[k]).includes(S.persona[k]) : t[k] === S.persona[k])));
 }
 function viewFiltrosPersona() {
   return FILTROS_PERSONA.map(([k, n, todos]) => {
-    const base = k === "agencia" && S.persona?.zona ? S.team.filter(t => t.zona === S.persona.zona) : S.team;
-    const vals = [...new Set(base.map(t => t[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+    const multi = k === "zona" || k === "agencia";
+    let vals = [...new Set(S.team.flatMap(t => multi ? listaDe(t[k]) : [t[k]]).filter(Boolean))];
+    if (k === "agencia" && S.persona?.zona) vals = vals.filter(a => zonaDeAgencia(a) === S.persona.zona);
+    vals = vals.sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
     return vals.length ? `<select data-persona="${k}" aria-label="Filtrar por ${n.toLowerCase()}"><option value="">${todos}</option>${vals.map(v => `<option value="${esc(v)}" ${S.persona?.[k] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : "";
   }).join("");
 }
@@ -5943,12 +5952,17 @@ const ZONAS_AGENCIAS = {"Zona 1": ["Arica", "Iquique"], "Zona 2": ["Antofagasta"
 const EMPRESAS = ["Cobra", "ESMAG", "Satnet"];
 const sinTildes = v => (v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[_\s]+/g, " ").trim().toLowerCase();
 const zonaDeAgencia = a => Object.keys(ZONAS_AGENCIAS).find(z => ZONAS_AGENCIAS[z].includes(a)) || "";
-function agenciaDesdeTexto(v) { if (!sinTildes(v)) return ""; return Object.values(ZONAS_AGENCIAS).flat().find(a => sinTildes(a) === sinTildes(v)) || "?"; }
+// Quien supervisa varias agencias las guarda juntas, separadas por coma ("Arica, Iquique"); la zona sale de ellas.
+const listaDe = v => (v || "").split(/\s*[,;\/]\s*/).filter(Boolean);
+const zonasDe = v => [...new Set(listaDe(v).map(zonaDeAgencia).filter(Boolean))].join(", ");
+const valAg = id => [...document.querySelectorAll(`#${id} input:checked`)].map(i => i.value).join(", ");
+const casillasAg = (id, v) => { const sel = listaDe(v).map(a => Object.values(ZONAS_AGENCIAS).flat().find(x => sinTildes(x) === sinTildes(a)) || a), conocidas = Object.values(ZONAS_AGENCIAS).flat(); return `<div class="ag-multi" id="${id}">${Object.entries(ZONAS_AGENCIAS).map(([z, ags]) => `<fieldset><legend>${z}</legend>${ags.map(a => `<label><input type="checkbox" value="${a}" ${sel.includes(a) ? "checked" : ""}>${a}</label>`).join("")}</fieldset>`).join("")}${sel.filter(a => !conocidas.includes(a)).map(a => `<label><input type="checkbox" value="${esc(a)}" checked>${esc(a)}</label>`).join("")}</div>`; };
+function agenciaDesdeTexto(v) { const xs = listaDe(v); if (!xs.length) return ""; const r = xs.map(x => Object.values(ZONAS_AGENCIAS).flat().find(a => sinTildes(a) === sinTildes(x))); return r.includes(undefined) ? "?" : r.join(", "); }
 const empresaDesdeTexto = v => { v = (v || "").trim(); return EMPRESAS.find(e => sinTildes(e) === sinTildes(v)) || v; };
 // null = dejar lo que ya está; "" = borrar (solo al editar una persona).
 async function guardarDatosPersona(rut, d, borrar) {
   const v = x => x || (borrar ? "" : null);
-  const { error } = await sb.rpc("admin_datos_persona", { p_rut: rut, p_agencia: v(d.agencia), p_zona: v(zonaDeAgencia(d.agencia)), p_empresa: v(d.empresa), p_supervisor: v(d.supervisor) });
+  const { error } = await sb.rpc("admin_datos_persona", { p_rut: rut, p_agencia: v(d.agencia), p_zona: v(zonasDe(d.agencia)), p_empresa: v(d.empresa), p_supervisor: v(d.supervisor) });
   return error;
 }
 function us() { return S.us || (S.us = { lista: null, aviso: "", error: false, enviando: false, masivo: null, progreso: "", editId: null, filtro: "", nivel: "", ini: { valor: undefined, ver: false, error: "" }, modal: null }); }
@@ -5996,7 +6010,7 @@ function viewUsuarios() {
   const u = us(), lista = u.lista;
   const selOp = (id, v) => `<select id="${id}"><option value="">Sin operación (ve todo)</option>${Object.entries(OPERACIONES).map(([k, n]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
   const selNiv = (id, v) => `<select id="${id}">${Object.entries(NIVELES).map(([k, n]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
-  const selAg = (id, v) => `<select id="${id}"><option value="">Sin agencia</option>${Object.entries(ZONAS_AGENCIAS).map(([z, ags]) => `<optgroup label="${z}">${ags.map(a => `<option value="${a}" ${v === a ? "selected" : ""}>${a}</option>`).join("")}</optgroup>`).join("")}${v && !zonaDeAgencia(v) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ""}</select>`;
+  const selAg = (id, v) => casillasAg(id, v);
   const txt = (id, v, lista, ph) => `<input type="text" id="${id}" list="${lista}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off">`;
   const listas = `<datalist id="l-empresas">${[...new Set([...EMPRESAS, ...(lista || []).map(p => p.empresa).filter(Boolean)])].map(e => `<option value="${esc(e)}">`).join("")}</datalist><datalist id="l-sups">${[...new Set((lista || []).map(p => p.supervisor).filter(Boolean))].map(e => `<option value="${esc(e)}">`).join("")}</datalist>`;
   const q = u.filtro.trim().toLowerCase();
@@ -6023,7 +6037,7 @@ function viewUsuarios() {
       <form id="us-form" class="ed" novalidate><div class="ed-cfg">
         <label>RUT<input type="text" id="us-rut" placeholder="12.345.678-9" autocomplete="off" required></label>
         <label>Nombre completo<input type="text" id="us-nombre" placeholder="Nombre y apellidos" autocomplete="off" required></label>
-        <label>Agencia (la zona sale sola)${selAg("us-agencia", "")}</label>
+        <div class="ed-ag"><span>Agencia (puedes marcar varias · la zona sale sola)</span>${selAg("us-agencia", "")}</div>
         <label>Empresa (opcional)${txt("us-empresa", "", "l-empresas", "Escribe el nombre")}</label>
         <label>Supervisor (opcional)${txt("us-super", "", "l-sups", "Nombre de quien supervisa")}</label>
         <label>Operación${selOp("us-op", "")}</label>
@@ -6054,7 +6068,7 @@ function viewUsuarios() {
       return `<div class="us-ov" data-us-ov-ed><div class="us-modal us-editar" role="dialog" aria-modal="true"><p class="eyebrow">Editar usuario · ${esc(rutFormato(p.rut))}</p><h2>${esc(p.nombre)}</h2>
         ${u.editError ? `<p class="us-modal-err" role="alert">${esc(u.editError)}</p>` : ""}
         <div class="ed"><div class="ed-cfg"><label>Nombre completo<input type="text" id="ue-nombre" value="${esc(d.nombre)}"></label>
-          <label>Agencia (la zona sale sola)${selAg("ue-agencia", d.agencia || "")}</label>
+          <div class="ed-ag"><span>Agencia (puedes marcar varias · la zona sale sola)</span>${selAg("ue-agencia", d.agencia || "")}</div>
           <label>Empresa${txt("ue-empresa", d.empresa, "l-empresas", "Empresa")}</label>
           <label>Supervisor${txt("ue-super", d.supervisor, "l-sups", "Nombre de quien supervisa")}</label>
           <label>Operación${selOp("ue-op", d.operacion || "")}</label>
@@ -6091,7 +6105,7 @@ async function crearUsuario() {
   const u = us(); if (u.enviando) return;
   const rut = document.getElementById("us-rut").value, nombre = document.getElementById("us-nombre").value.trim();
   const op = document.getElementById("us-op").value, rol = document.getElementById("us-rol").value;
-  const datos = { agencia: document.getElementById("us-agencia").value, empresa: empresaDesdeTexto(document.getElementById("us-empresa").value), supervisor: document.getElementById("us-super").value.trim() };
+  const datos = { agencia: valAg("us-agencia"), empresa: empresaDesdeTexto(document.getElementById("us-empresa").value), supervisor: document.getElementById("us-super").value.trim() };
   const aviso = (m, err) => { u.aviso = m; u.error = err; u.enviando = false; render(); window.scrollTo(0, 0); };
   if (!rutValido(rut)) return aviso("Revisa el RUT: no es válido.", true);
   if (nombre.length < 3) return aviso("Escribe el nombre completo.", true);
@@ -6182,7 +6196,7 @@ async function cargaMasiva() {
 async function guardarUsuario(id) {
   const u = us();
   const nombre = document.getElementById("ue-nombre").value.trim(), op = document.getElementById("ue-op").value, rol = document.getElementById("ue-rol").value;
-  const datos = { agencia: document.getElementById("ue-agencia").value, empresa: empresaDesdeTexto(document.getElementById("ue-empresa").value), supervisor: document.getElementById("ue-super").value.trim() };
+  const datos = { agencia: valAg("ue-agencia"), empresa: empresaDesdeTexto(document.getElementById("ue-empresa").value), supervisor: document.getElementById("ue-super").value.trim() };
   let { error } = await sb.rpc("admin_editar_usuario", { p_usuario: id, p_nombre: nombre, p_operacion: op || null, p_rol: rol });
   if (!error) error = await guardarDatosPersona((u.lista || []).find(x => x.id === id).rut, datos, true);
   u.editError = error ? "No se pudo guardar: " + errorUsuario(error.message) : "";
