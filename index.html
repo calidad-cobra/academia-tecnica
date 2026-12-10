@@ -6376,10 +6376,18 @@ function cargarXLSX() {
   if (window.XLSX) return Promise.resolve();
   return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
 }
+function cargarExcelAvance() {
+  const cargar = (src, listo) => listo() ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => { sc.remove(); no(); }; document.head.appendChild(sc); });
+  return Promise.all([
+    cargar("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js", () => window.ExcelJS),
+    cargar("excel/recursos.js", () => typeof RECURSOS !== "undefined"),
+    cargar("excel/excel_avance.js?v=1", () => window.generarExcelAvance)
+  ]);
+}
 async function descargarExcel() {
   S.descargando = true; render();
   try {
-    await cargarXLSX();
+    await cargarExcelAvance();
     await loadTeam();
     if (!S.teamOk) throw new Error("equipo");
     // Lo mismo que se ve en pantalla: la operación filtrada (o todas) y sus cursos.
@@ -6395,11 +6403,6 @@ async function descargarExcel() {
       fila["Última actividad"] = t.p.updatedAt ? fmtFechaHora(t.p.updatedAt) : "";
       return fila;
     });
-    const atencion = equipo.map(t => ({ t, ...pendientes(t, cols) })).filter(f => f.no.length || f.sin.length)
-      .sort((a, b) => b.no.length - a.no.length || b.sin.length - a.sin.length || a.t.nombre.localeCompare(b.t.nombre))
-      .map(({ t, no, sin }) => ({ "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Operación": t.operacion ? opNombre(t.operacion) : "", ...datosPersona(t),
-        "Reprobó la prueba": no.map(x => `${x.c.code} ${x.c.short} (${x.nota}%)`).join(", "), "Sin iniciar": sin.map(c => `${c.code} ${c.short}`).join(", "),
-        "Última actividad": t.p.updatedAt ? fmtFechaHora(t.p.updatedAt) : "Nunca" }));
     const [{ data: res }, { data: pqs }] = await Promise.all([
       sb.from("resultados").select("usuario_id, curso_id, mejor_nota, aprobado, intentos, ultima_nota, ultimas_respuestas, fecha_ultimo"),
       sb.from("preguntas").select("id, enunciado, alternativas, correcta")
@@ -6417,23 +6420,14 @@ async function descargarExcel() {
           "Pregunta": q ? q.enunciado : "Pregunta eliminada", "Respondió": q && x.e != null ? (q.alternativas[x.e] ?? "") : "Sin respuesta",
           "Correcta": q ? (q.alternativas[q.correcta] ?? "") : "", "Último intento": r.fecha_ultimo ? fmtFechaHora(r.fecha_ultimo) : "" }; }); })
       .sort((a, b) => a["Nombre"].localeCompare(b["Nombre"]) || a["Curso"].localeCompare(b["Curso"]));
-    const wb = XLSX.utils.book_new();
-    const h1 = XLSX.utils.json_to_sheet(avance.length ? avance : [{ "Nombre": "Sin usuarios registrados" }]);
-    h1["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, ...cols.map(() => ({ wch: 24 })), { wch: 13 }, { wch: 18 }];
-    XLSX.utils.book_append_sheet(wb, h1, "Avance");
-    const h0 = XLSX.utils.json_to_sheet(resumenCursos(equipo, cols).map(f => ({ "Código": f.c.code, "Curso": f.c.title, "Personas": f.tot, "Aprobados": f.quien.ok.length, "En curso": f.quien.go.length, "Reprobaron": f.quien.no.length, "Sin iniciar": f.quien.sin.length, "% aprobación": pctTexto(f.quien.ok.length, f.tot), "% reprobación": pctTexto(f.quien.no.length, f.tot) })));
-    h0["!cols"] = [{ wch: 11 }, { wch: 44 }, { wch: 10 }, { wch: 11 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 15 }];
-    XLSX.utils.book_append_sheet(wb, h0, "Avance por curso");
-    const h2 = XLSX.utils.json_to_sheet(atencion.length ? atencion : [{ "Nombre": "Nadie requiere atención: todos comenzaron sus cursos y no hay pruebas reprobadas" }]);
-    h2["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 50 }, { wch: 18 }];
-    XLSX.utils.book_append_sheet(wb, h2, "Requieren atención");
-    const h3 = XLSX.utils.json_to_sheet(evals.length ? evals : [{ "Nombre": "Sin evaluaciones rendidas" }]);
-    h3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 40 }, { wch: 11 }, { wch: 10 }, { wch: 9 }, { wch: 12 }, { wch: 18 }];
-    XLSX.utils.book_append_sheet(wb, h3, "Evaluaciones");
-    const h4 = XLSX.utils.json_to_sheet(fallas.length ? fallas : [{ "Nombre": "Nadie tiene preguntas falladas en su último intento" }]);
-    h4["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 28 }, { wch: 36 }, { wch: 60 }, { wch: 45 }, { wch: 45 }, { wch: 18 }];
-    XLSX.utils.book_append_sheet(wb, h4, "Preguntas falladas");
-    XLSX.writeFile(wb, `academia-avance-${op ? opNombre(op).toLowerCase() : "todos"}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    // Formato con gráficos e imagen corporativa, solo técnicos (usuario, 10-12-2026).
+    if (!avance.some(a => a["Nivel"] === NIVELES.tecnico)) { S.aviso = "No hay técnicos con ese filtro para exportar."; S.descargando = false; render(); return; }
+    const libro = await generarExcelAvance({ avance, evaluaciones: evals, fallas });
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(new Blob([libro], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    enlace.download = `academia-avance-tecnicos-${op ? opNombre(op).toLowerCase() : "todos"}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
     S.aviso = "";
   } catch {
     S.aviso = "No se pudo generar el Excel. Revisa tu conexión e inténtalo de nuevo.";
