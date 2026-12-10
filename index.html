@@ -5941,7 +5941,7 @@ function viewPanel() {
         <td>${puedoRestablecer(t) ? `<button type="button" class="reset" data-reset="${t.id}" data-nombre="${esc(t.nombre)}">Restablecer</button>` : "—"}</td></tr>`).join("")
         : `<tr><td colspan="${cols.length + 8}" style="text-align:center;color:var(--muted)">Nadie coincide con la búsqueda.</td></tr>`}
       </tbody></table></div></section>`}
-    ${S.me?.rol === "admin" ? viewIngresos() : ""}
+    ${S.me?.rol === "admin" ? viewCapsulaSalesforce() + viewIngresos() : ""}
   </div>`;
 }
 
@@ -6321,6 +6321,40 @@ function viewAtencion(equipo, cols) {
       <td class="n">${t.p.updatedAt ? fmtDate(t.p.updatedAt) : "Nunca"}</td></tr>`).join("")}
     </tbody></table></div>` : `<div class="empty">${todas.length ? "Nadie en este grupo." : "Todo el equipo comenzó sus cursos y nadie tiene pruebas reprobadas."}</div>`}</section>`;
 }
+// Ingresos a la cápsula Salesforce: RUT y nombre que escribió cada persona (usuario, 10-12).
+function capsulaPorPersona() {
+  const m = new Map();
+  for (const x of S.capIng || []) {
+    if (!m.has(x.rut)) m.set(x.rut, { rut: x.rut, nombre: x.nombre, n: 0, primero: x.fecha, ultimo: x.fecha });
+    const f = m.get(x.rut); f.n++; if (x.fecha < f.primero) f.primero = x.fecha;
+  }
+  return [...m.values()];
+}
+function viewCapsulaSalesforce() {
+  const personas = capsulaPorPersona();
+  return `<section data-capsula-sf>
+    <div class="sec-title"><h2>Cápsula <b>Salesforce</b></h2></div>
+    <p style="margin:-14px 0 18px;color:var(--muted)">${S.capError ? "No se pudo leer el registro." : `${personas.length} ${personas.length === 1 ? "persona ingresó" : "personas ingresaron"}.`} <a href="capsulas/salesforce/" target="_blank" rel="noopener">Abrir la cápsula</a></p>
+    ${personas.length ? `<div class="filters" style="margin-bottom:14px"><button type="button" class="btn primary" data-excel-cap>Descargar Excel</button></div>
+    <div class="panel table detalle ingresos" tabindex="0"><table><thead><tr><th>Nombre</th><th>RUT</th><th>Ingresos</th><th>Último ingreso</th></tr></thead><tbody>${personas.map(f => `<tr><td>${esc(f.nombre)}</td><td class="n">${esc(rutFormato(f.rut))}</td><td class="n">${f.n}</td><td class="n">${fmtFechaHora(f.ultimo)}</td></tr>`).join("")}</tbody></table></div>`
+    : S.capError ? "" : `<div class="empty">Todavía no hay ingresos registrados.</div>`}
+  </section>`;
+}
+async function excelCapsula() {
+  try {
+    await cargarXLSX();
+    const wb = XLSX.utils.book_new();
+    const h1 = XLSX.utils.json_to_sheet(capsulaPorPersona().map(f => ({ "RUT": rutFormato(f.rut), "Nombre": f.nombre, "Ingresos": f.n, "Primer ingreso": fmtFechaHora(f.primero), "Último ingreso": fmtFechaHora(f.ultimo) })));
+    h1["!cols"] = [{ wch: 14 }, { wch: 34 }, { wch: 10 }, { wch: 22 }, { wch: 22 }];
+    XLSX.utils.book_append_sheet(wb, h1, "Por persona");
+    const h2 = XLSX.utils.json_to_sheet((S.capIng || []).map(x => ({ "Fecha y hora": fmtFechaHora(x.fecha), "RUT": rutFormato(x.rut), "Nombre": x.nombre, "Dispositivo": x.dispositivo || "" })));
+    h2["!cols"] = [{ wch: 22 }, { wch: 14 }, { wch: 34 }, { wch: 14 }];
+    XLSX.utils.book_append_sheet(wb, h2, "Cada ingreso");
+    XLSX.writeFile(wb, `capsula-salesforce-ingresos-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch {
+    S.aviso = "No se pudo generar el Excel. Revisa tu conexión e inténtalo de nuevo."; render();
+  }
+}
 // Registro de ingresos: resumen por persona (o cada ingreso), con filtros y Excel (usuario, 05-12).
 function filasIngresos() {
   const porRut = Object.fromEntries(S.team.map(t => [t.rut, t]));
@@ -6456,6 +6490,8 @@ async function loadTeam() {
   if (S.me?.rol === "admin") {
     const { data: ing } = await sb.from("ingresos").select("fecha, dispositivo, perfiles(nombre, rut, rol)").order("fecha", { ascending: false }).limit(500);
     S.ingresos = ing || [];
+    const { data: cap, error: eCap } = await sb.from("ingresos_capsula").select("rut, nombre, fecha, dispositivo").eq("capsula", "salesforce").order("fecha", { ascending: false }).limit(5000);
+    S.capIng = cap || []; S.capError = !!eCap;
   }
   S.teamLoaded = true;
 }
@@ -6587,6 +6623,7 @@ function onClick(e) {
   if (t.dataset.reset) return restablecer(t.dataset.reset, t.dataset.nombre);
   if (t.hasAttribute("data-excel")) return descargarExcel();
   if (t.hasAttribute("data-excel-ing")) return excelIngresos();
+  if (t.hasAttribute("data-excel-cap")) return excelCapsula();
   if (t.dataset.ing != null) { S.ingVista = t.dataset.ing; render(); return; }
   if (t.dataset.usEditar) { Object.assign(us(), { editId: t.dataset.usEditar, editError: "", borrador: null }); render(); return; }
   if (t.hasAttribute("data-us-cancelar")) { us().editId = null; render(); return; }
