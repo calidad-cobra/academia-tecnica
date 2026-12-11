@@ -5771,7 +5771,7 @@ async function cargarComunicados() {
 }
 const tituloDoc = f => f.nombre || f.titulo.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_/g, " ");
 const fechaDoc = f => f.iso ? f.iso.split("-").reverse().join("-") : f.fecha;
-const urlDoc = f => `https://drive.google.com/${f.tipo === "carpeta" ? "drive/folders/" + f.id : "file/d/" + f.id + "/view"}`;
+const urlDoc = f => f.url || `https://drive.google.com/${f.tipo === "carpeta" ? "drive/folders/" + f.id : "file/d/" + f.id + "/view"}`;
 const archivosCom = () => Array.isArray(S.com) ? COMUNICADOS.flatMap(c => S.com.find(x => x.carpeta === c.carpeta)?.archivos || []) : [];
 const docReciente = f => !f.reemplazado && f.alta && Date.now() - new Date(f.alta + "T00:00") < 30 * 864e5;
 /* ---------- Campanita: avisa lo que entro a la carpeta en los ultimos 30 dias; lo visto se guarda en el equipo ---------- */
@@ -5809,7 +5809,7 @@ function viewComunicados() {
     : `<div class="com-temas">${temas.map(t => `<button type="button" data-comtema="${esc(t)}" aria-pressed="${t === tema}">${esc(t)}</button>`).join("")}</div>
       <div class="docs">${lista.map(f => `
       <a class="doc${f.reemplazado ? " viejo" : ""}" href="${urlDoc(f)}" target="_blank" rel="noopener">
-        <span class="thumb">${f.tipo === "carpeta" ? `<span class="folder" aria-hidden="true">📁</span>` : `<img src="https://drive.google.com/thumbnail?id=${f.id}&sz=w480" alt="" loading="lazy" onerror="this.remove()">`}</span>
+        <span class="thumb">${f.tipo === "carpeta" ? `<span class="folder" aria-hidden="true">📁</span>` : `<img src="${f.miniatura || `https://drive.google.com/thumbnail?id=${f.id}&sz=w480`}" alt="" loading="lazy" onerror="this.remove()">`}</span>
         <span class="info">${f.reemplazado ? `<em class="marca-doc gris">${esc(f.reemplazado)}</em>` : docReciente(f) ? `<em class="marca-doc">Nuevo</em>` : ""}<b>${esc(tituloDoc(f))}</b><small>${esc(fechaDoc(f) || "")}${f.tema ? " · " + esc(f.tema) : ""}</small></span>
       </a>`).join("")}</div>`;
   return `<div class="page" style="gap:28px">

@@ -24,6 +24,9 @@ function datos(a, conocidos) {
   return d;
 }
 
+// comunicados.extra.json: comunicados que no son un archivo de Drive (por ejemplo, una pagina con video).
+const extras = existsSync("comunicados.extra.json") ? JSON.parse(readFileSync("comunicados.extra.json", "utf8")) : [];
+
 const salida = [];
 for (const c of carpetas) {
   const res = await fetch(`https://drive.google.com/embeddedfolderview?id=${c.carpeta}&hl=es`, { headers: { "Accept-Language": "es-CL,es;q=0.9" } });
@@ -41,7 +44,7 @@ for (const c of carpetas) {
   if (!archivos.length && previo.find(x => x.carpeta === c.carpeta)?.archivos.length) throw new Error(`La carpeta "${c.nombre}" vino vacia: se conserva la lista anterior`);
   const antes = previo.find(x => x.carpeta === c.carpeta)?.archivos.filter(a => a.alta !== undefined);
   const conocidos = antes?.length ? new Map(antes.map(a => [a.id, a.alta])) : null;
-  const completos = archivos.map(a => datos(a, conocidos)).sort((a, b) => (b.iso || b.alta).localeCompare(a.iso || a.alta));
+  const completos = archivos.map(a => datos(a, conocidos)).concat(salida.length ? [] : extras).sort((a, b) => (b.iso || b.alta).localeCompare(a.iso || a.alta));
   salida.push({ nombre: c.nombre, carpeta: c.carpeta, archivos: completos });
   console.log(`${c.nombre}: ${archivos.length} archivos`);
 }
