@@ -5902,7 +5902,7 @@ function viewFiltrosPersona() {
     return vals.length ? `<select data-persona="${k}" aria-label="Filtrar por ${n.toLowerCase()}"><option value="">${todos}</option>${vals.map(v => `<option value="${esc(v)}" ${S.persona?.[k] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : "";
   }).join("");
 }
-const NIVELES_PL = { tecnico: "Técnicos", supervisor: "Supervisores", admin: "Administradores" };
+const NIVELES_PL = { tecnico: "Técnicos", supervisor: "Supervisores", jefe_zonal: "Jefes zonales", auditor: "Auditores", admin: "Administradores" };
 const puedoRestablecer = t => t.id !== S.me?.id && (S.me?.rol === "admin" || t.rol === "tecnico");
 function viewPanel() {
   const q = S.filtro.trim().toLowerCase(), qRut = rutNormalizar(S.filtro).replace("-", "");
@@ -5946,7 +5946,7 @@ function viewPanel() {
 }
 
 /* ---------- Usuarios: crear, carga masiva y editar nivel (solo admin; funciones en supabase/06_usuarios.sql) ---------- */
-const NIVELES = { tecnico: "Técnico", supervisor: "Supervisor", admin: "Administrador" };
+const NIVELES = { tecnico: "Técnico", supervisor: "Supervisor", jefe_zonal: "Jefe zonal", auditor: "Auditor", admin: "Administrador" };
 // Zonas y agencias Tigo (las mismas del portal del supervisor). La zona sale sola al elegir la agencia.
 const ZONAS_AGENCIAS = {"Zona 1": ["Arica", "Iquique"], "Zona 2": ["Antofagasta", "Calama", "Copiapó"], "Zona 3": ["La Serena", "Ovalle"], "Zona 4": ["Los Andes", "Quillota", "Quilpué"], "Zona 5": ["San Antonio", "Valparaíso", "Viña del Mar"], "Zona 15": ["Punta Arenas", "Coyhaique"]};
 const EMPRESAS = ["Cobra", "ESMAG", "Satnet"];
@@ -6005,7 +6005,7 @@ function errorUsuario(m) {
   return m.replace(/^.*?:\s*(?=RUT|Falta|Nivel|Operación|No puedes|Usuario)/, "");
 }
 function opDesdeTexto(v) { v = (v || "").trim().toLowerCase(); return !v ? "" : /tigo|movistar/.test(v) ? "tigo" : /vtr|claro/.test(v) ? "vtr" : "?"; }
-function nivelDesdeTexto(v) { v = (v || "").trim().toLowerCase(); return !v ? "tecnico" : /admin/.test(v) ? "admin" : /super/.test(v) ? "supervisor" : /t[eé]cn/.test(v) ? "tecnico" : "?"; }
+function nivelDesdeTexto(v) { v = (v || "").trim().toLowerCase(); return !v ? "tecnico" : /admin/.test(v) ? "admin" : /super/.test(v) ? "supervisor" : /jefe|zonal/.test(v) ? "jefe_zonal" : /audit/.test(v) ? "auditor" : /t[eé]cn/.test(v) ? "tecnico" : "?"; }
 function viewUsuarios() {
   const u = us(), lista = u.lista;
   const selOp = (id, v) => `<select id="${id}"><option value="">Sin operación (ve todo)</option>${Object.entries(OPERACIONES).map(([k, n]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
@@ -6024,6 +6024,8 @@ function viewUsuarios() {
     <div class="stats">
       <div class="stat"><b>${cuenta("tecnico")}</b><span>Técnicos</span></div>
       <div class="stat"><b>${cuenta("supervisor")}</b><span>Supervisores</span></div>
+      <div class="stat"><b>${cuenta("jefe_zonal")}</b><span>Jefes zonales</span></div>
+      <div class="stat"><b>${cuenta("auditor")}</b><span>Auditores</span></div>
       <div class="stat"><b>${cuenta("admin")}</b><span>Administradores</span></div>
     </div>
     ${u.aviso ? `<p class="banner" role="status" ${u.error ? 'style="border-left-color:var(--bad, #b3261e)"' : ""}>${esc(u.aviso)}</p>` : ""}
@@ -6769,7 +6771,7 @@ async function entrar() {
   if (perfil.debe_cambiar_clave) { S.auth = "cambiar"; render(); return; }
   const { data: av } = await sb.from("avance").select("lecciones, evaluaciones, actualizado_en").eq("usuario_id", perfil.id).maybeSingle();
   S.progress = { lessons: av?.lecciones || {}, quiz: av?.evaluaciones || {}, updatedAt: av?.actualizado_en || null };
-  S.canSupervise = perfil.rol === "supervisor" || perfil.rol === "admin";
+  S.canSupervise = ["supervisor", "jefe_zonal", "auditor", "admin"].includes(perfil.rol);
   S.auth = "ok"; S.view = "cursos"; render();
   cargarComunicados();
   sb.from("ingresos").insert({ usuario_id: perfil.id, dispositivo: dispositivo() }).then(() => {});
