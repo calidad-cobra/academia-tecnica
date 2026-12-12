@@ -5716,7 +5716,7 @@ async function abrirDetalle(id) {
   S.det = { t, cargando: true, res: [], pq: {}, aviso: "" }; S.view = "detalle"; render(); window.scrollTo(0, 0);
   const [{ data: res }, { data: qs }] = await Promise.all([
     sb.from("resultados").select("curso_id, mejor_nota, aprobado, intentos, ultima_nota, ultimas_respuestas, fecha_ultimo").eq("usuario_id", id),
-    sb.from("preguntas").select("id, enunciado, alternativas, correcta")
+    leerTodo(() => sb.from("preguntas").select("id, enunciado, alternativas, correcta").order("id"))
   ]);
   if (S.det?.t.id !== id) return;
   S.det.res = res || []; S.det.pq = Object.fromEntries((qs || []).map(q => [q.id, q])); S.det.cargando = false; render();
@@ -5968,7 +5968,7 @@ async function guardarDatosPersona(rut, d, borrar) {
 }
 function us() { return S.us || (S.us = { lista: null, aviso: "", error: false, enviando: false, masivo: null, progreso: "", editId: null, filtro: "", nivel: "", ini: { valor: undefined, ver: false, error: "" }, modal: null }); }
 async function cargarUsuarios() {
-  const { data, error } = await sb.from("perfiles").select("*").order("nombre");
+  const { data, error } = await leerTodo(() => sb.from("perfiles").select("*").order("nombre").order("id"));
   us().lista = error ? [] : (data || []);
   if (us().ini.valor === undefined) await cargarClaveInicial();
   if (S.view === "usuarios") render();
@@ -6441,8 +6441,8 @@ async function descargarExcel() {
       return fila;
     });
     const [{ data: res }, { data: pqs }] = await Promise.all([
-      sb.from("resultados").select("usuario_id, curso_id, mejor_nota, aprobado, intentos, ultima_nota, ultimas_respuestas, fecha_ultimo"),
-      sb.from("preguntas").select("id, enunciado, alternativas, correcta")
+      leerTodo(() => sb.from("resultados").select("usuario_id, curso_id, mejor_nota, aprobado, intentos, ultima_nota, ultimas_respuestas, fecha_ultimo").order("usuario_id").order("curso_id")),
+      leerTodo(() => sb.from("preguntas").select("id, enunciado, alternativas, correcta").order("id"))
     ]);
     const porId = Object.fromEntries(equipo.map(t => [t.id, t]));
     const pq = Object.fromEntries((pqs || []).map(q => [q.id, q]));
@@ -6472,14 +6472,26 @@ async function descargarExcel() {
   S.descargando = false; render();
 }
 
+// Supabase entrega como maximo 1.000 filas por pedido y corta el resto sin avisar: las listas completas se piden por tandas.
+// La consulta llega como funcion (se arma de nuevo en cada tanda) y va ordenada por su llave para no saltarse filas.
+async function leerTodo(consulta) {
+  const filas = [];
+  for (let desde = 0; ; desde += 1000) {
+    const { data, error } = await consulta().range(desde, desde + 999);
+    if (error) return { data: null, error };
+    filas.push(...(data || []));
+    if (data?.length !== 1000) return { data: filas, error: null };
+  }
+}
+
 async function loadTeam() {
   const [{ data: perfiles, error: e1 }, { data: avances, error: e2 }] = await Promise.all([
-    sb.from("perfiles").select("*").order("nombre"),
-    sb.from("avance").select("usuario_id, lecciones, evaluaciones, actualizado_en")
+    leerTodo(() => sb.from("perfiles").select("*").order("nombre").order("id")),
+    leerTodo(() => sb.from("avance").select("usuario_id, lecciones, evaluaciones, actualizado_en").order("usuario_id"))
   ]);
   S.teamOk = !(e1 || e2);
   if (e1 || e2) { S.teamLoaded = true; return; }
-  const { data: res } = await sb.from("resultados").select("usuario_id, curso_id, mejor_nota, aprobado, intentos");
+  const { data: res } = await leerTodo(() => sb.from("resultados").select("usuario_id, curso_id, mejor_nota, aprobado, intentos").order("usuario_id").order("curso_id"));
   S.res = {};
   for (const r of res || []) (S.res[r.usuario_id] ||= {})[r.curso_id] = r;
   const porId = Object.fromEntries((avances || []).map(a => [a.usuario_id, a]));
@@ -6493,7 +6505,7 @@ async function loadTeam() {
   if (S.me?.rol === "admin") {
     const { data: ing } = await sb.from("ingresos").select("fecha, dispositivo, perfiles(nombre, rut, rol)").order("fecha", { ascending: false }).limit(500);
     S.ingresos = ing || [];
-    const { data: cap, error: eCap } = await sb.from("ingresos_capsula").select("rut, nombre, fecha, dispositivo").eq("capsula", "salesforce").order("fecha", { ascending: false }).limit(5000);
+    const { data: cap, error: eCap } = await leerTodo(() => sb.from("ingresos_capsula").select("rut, nombre, fecha, dispositivo").eq("capsula", "salesforce").order("fecha", { ascending: false }));
     S.capIng = cap || []; S.capError = !!eCap;
   }
   S.teamLoaded = true;
