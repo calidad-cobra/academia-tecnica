@@ -5948,7 +5948,7 @@ function viewPanel() {
 /* ---------- Usuarios: crear, carga masiva y editar nivel (solo admin; funciones en supabase/06_usuarios.sql) ---------- */
 const NIVELES = { tecnico: "Técnico", supervisor: "Supervisor", jefe_zonal: "Jefe zonal", auditor: "Auditor", admin: "Administrador" };
 // Zonas y agencias Tigo (las mismas del portal del supervisor). La zona sale sola al elegir la agencia.
-const ZONAS_AGENCIAS = {"Zona 1": ["Arica", "Iquique"], "Zona 2": ["Antofagasta", "Calama", "Copiapó"], "Zona 3": ["La Serena", "Ovalle"], "Zona 4": ["Los Andes", "Quillota", "Quilpué"], "Zona 5": ["San Antonio", "Valparaíso", "Viña del Mar"], "Zona 15": ["Punta Arenas", "Coyhaique"]};
+const ZONAS_AGENCIAS = {"Zona 1": ["Arica", "Iquique"], "Zona 2": ["Antofagasta", "Calama", "Copiapó"], "Zona 3": ["La Serena", "Ovalle"], "Zona 4": ["Los Andes", "San Felipe", "Quillota", "Quilpué"], "Zona 5": ["San Antonio", "Valparaíso", "Viña del Mar"], "Zona 15": ["Punta Arenas", "Coyhaique"]};
 const EMPRESAS = ["Cobra", "ESMAG", "Satnet"];
 const sinTildes = v => (v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[_\s]+/g, " ").trim().toLowerCase();
 const zonaDeAgencia = a => Object.keys(ZONAS_AGENCIAS).find(z => ZONAS_AGENCIAS[z].includes(a)) || "";
