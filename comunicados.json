@@ -4,6 +4,19 @@
   "carpeta": "1eVxac1XQ-fVANQ2nmJiGfuwhxAig5S9F",
   "archivos": [
    {
+    "id": "manual-supervisor-2026-12",
+    "titulo": "Manual del supervisor: cómo usar la Academia",
+    "fecha": "",
+    "tipo": "archivo",
+    "nombre": "Manual del supervisor: cómo usar la Academia",
+    "iso": "2026-12-12",
+    "tema": "Supervisores",
+    "alta": "2026-12-12",
+    "url": "https://calidad-cobra.github.io/academia-tecnica/manual-supervisor.pdf",
+    "miniatura": "https://calidad-cobra.github.io/academia-tecnica/manual-supervisor-portada.png",
+    "solo": "supervision"
+   },
+   {
     "id": "vimeo-1254555110",
     "titulo": "Cómo actualizar Toolbox cuando Play Protect la bloquea",
     "fecha": "",
