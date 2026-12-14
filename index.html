@@ -5117,7 +5117,7 @@ ip ospf dead-interval 40</code></pre>
       <tr><td>Pérdida entre la CTO y el domicilio</td><td class="n">máximo 2 dB</td></tr></table></div>` }
   ] },
 {
-  id: "capsenter", op: "tigo", code: "CAP-03", capsula: true, color: "--f1", fiber: "Azul", short: "Red con el Senter",
+  id: "capsenter", op: "tigo", preguntas: 10, code: "CAP-03", capsula: true, color: "--f1", fiber: "Azul", short: "Red con el Senter",
   portada: "Imagenes/capsulas/senter.jpg",
   title: "Troubleshooting de red con el Senter",
   summary: "Cinco videos: pruebas por tramos, cable, velocidad, WiFi, HGU y cuándo escalar.",
@@ -5163,7 +5163,7 @@ ip ospf dead-interval 40</code></pre>
       </ul>` }
   ] },
 {
-  id: "capsalida", op: "tigo", code: "CAP-04", capsula: true, color: "--f2", fiber: "Naranja", short: "Salida a terreno",
+  id: "capsalida", op: "tigo", preguntas: 10, code: "CAP-04", capsula: true, color: "--f2", fiber: "Naranja", short: "Salida a terreno",
   portada: "Imagenes/capsulas/salida.jpg",
   title: "Salida exitosa a terreno",
   summary: "La rutina antes de partir: teléfono, ruta, herramientas, autochequeo y vehículo.",
@@ -5178,6 +5178,34 @@ ip ospf dead-interval 40</code></pre>
         <li>Cada <strong>15 días</strong> haz el <strong>Autochequeo quincenal</strong> en tu Portal Técnico.</li>
         <li>Si una herramienta falta o está desgastada, <strong>avisa a tu supervisor directo</strong>.</li>
         <li>Antes de partir: materiales del día y una mirada al vehículo.</li>
+      </ul>` }
+  ] },
+{
+  id: "capwifi6", op: "tigo", preguntas: 5, code: "CAP-05", capsula: true, color: "--f4", fiber: "Café", short: "WiFi 6 y domótica",
+  portada: "Imagenes/capsulas/wifi6.jpg",
+  title: "WiFi 6 y domótica",
+  summary: "Tres videos: cómo funciona WiFi 6, la domótica y cómo guiar al cliente en su casa.",
+  lessons: [
+    { id: "cap1", title: "1. WiFi 6: una red, dos bandas", min: 7, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1255233603?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="WiFi 6 y domótica, capítulo 1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>El HGU WiFi 6 muestra <strong>una sola red</strong>: por dentro siguen las bandas de 2,4 y 5 GHz.</li>
+        <li>Las ventajas son para aparatos WiFi 6; manda el más lento entre el equipo y el aparato.</li>
+        <li>La velocidad del plan se certifica <strong>por cable</strong>, con el Speedtest del Senter y los datos y el WiFi apagados.</li>
+      </ul>` },
+    { id: "cap2", title: "2. Domótica", min: 5, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1255233602?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="WiFi 6 y domótica, capítulo 2" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>La domótica no es nuestra responsabilidad: <strong>guiamos al cliente</strong>, sin configurar sus aparatos.</li>
+        <li>Para enlazar un aparato se apaga un rato la red de <strong>5 GHz</strong>, no la de 2,4.</li>
+        <li>Con el botón WiFi+/WPS o desde el menú del HGU. El <strong>Reset no se toca</strong>.</li>
+      </ul>` },
+    { id: "cap3", title: "3. En la casa del cliente", min: 4, html: `
+      <div class="video"><iframe src="https://player.vimeo.com/video/1255233601?title=0&amp;byline=0&amp;portrait=0&amp;dnt=1" title="WiFi 6 y domótica, capítulo 3" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul>
+        <li>Al cambiar el equipo deja el <strong>mismo nombre, clave y configuración</strong> de WiFi.</li>
+        <li>El router del cliente se deja funcionando: <strong>no se configura ni se resetea</strong>.</li>
+        <li>No dejes la red solo en WPA3: los equipos antiguos quedan fuera.</li>
       </ul>` }
   ] }
 ];
@@ -5514,7 +5542,7 @@ function viewCurso() {
   const selTemas = c.modulos ? `<div class="selcur"><label for="selcur">Contenido ${c.capsula ? "de la videocápsula" : "del curso"}</label><select id="selcur" data-selcur>${c.modulos.map(([ini, nom], k) => { const fin = k + 1 < c.modulos.length ? c.modulos[k + 1][0] : c.lessons.length; return `<optgroup label="${esc(nom)}">${c.lessons.slice(ini, fin).map((l, o) => `<option value="${ini + o}" ${S.step === ini + o ? "selected" : ""}>${doneSet.has(l.id) ? "✓ " : ""}${esc(l.title)} · ${l.min} min</option>`).join("")}</optgroup>`; }).join("")}</select></div>` : "";
   const toc = `<p class="eyebrow">Contenido ${c.capsula ? "de la videocápsula" : "del curso"}</p>` + c.lessons.map((l, i) => { const d = doneSet.has(l.id), cur = S.step === i; return `
     <button data-step="${i}" aria-current="${cur}"><span class="dot ${d ? "done" : cur ? "cur" : ""}">${d ? "✓" : i + 1}</span><span>${esc(l.title)}<small>${l.min} min</small></span></button>`; }).join("")
-    + (c.sinEvaluacion ? "" : `<button data-step="${c.lessons.length}" aria-current="${isQuiz}"><span class="dot ${st.passed ? "done" : isQuiz ? "cur" : ""}">${st.passed ? "✓" : "?"}</span><span>${c.capsula ? "Prueba" : "Evaluación final"}<small>${c.capsula ? "8 preguntas" : "Prueba del curso"}</small></span></button>`);
+    + (c.sinEvaluacion ? "" : `<button data-step="${c.lessons.length}" aria-current="${isQuiz}"><span class="dot ${st.passed ? "done" : isQuiz ? "cur" : ""}">${st.passed ? "✓" : "?"}</span><span>${c.capsula ? "Prueba" : "Evaluación final"}<small>${c.capsula ? (c.preguntas || 8) + " preguntas" : "Prueba del curso"}</small></span></button>`);
 
   let body;
   if (!isQuiz) {
