@@ -5209,27 +5209,14 @@ ip ospf dead-interval 40</code></pre>
       </ul>` }
   ] },
 {
-  id: "capguiatoolbox", op: "tigo", code: "CAP-06", capsula: true, color: "--f9", fiber: "Amarilla", short: "Guía de bolsillo Toolbox",
+  id: "capguiatoolbox", op: "tigo", code: "CAP-06", capsula: true, sinEvaluacion: true, enlace: "capsulas/guia-toolbox/", color: "--f9", fiber: "Amarilla", short: "Guía de bolsillo Toolbox",
   portada: "Imagenes/capsulas/toolbox.jpg",
   title: "Guía de bolsillo Toolbox",
-  summary: "Reparación e instalación de fibra en Toolbox, pantalla por pantalla y con fotos que se pueden ampliar.",
+  summary: "Para consultar cuando tengas una duda: reparación e instalación de fibra en Toolbox, pantalla por pantalla.",
   lessons: [
-    { id: "gui1", title: "1. Reparación de fibra", min: 15, html: `
-      <p>Una pantalla por paso, desde que tomas la orden hasta la firma del FATC. Se abre en pantalla completa y se avanza deslizando.</p>
-      <ul>
-        <li>47 pasos en 8 etapas: viaje, CTO, diagnóstico, mapa de calor, TOA, certificación, cierre y FATC.</li>
-        <li>Cada paso trae una foto de la pantalla real, una explicación y, cuando corresponde, un aviso.</li>
-        <li>Toca <strong>Ampliar foto</strong> para verla grande.</li>
-      </ul>
-      <p style="margin-top:18px"><a class="btn primary" href="capsulas/guia-toolbox/reparacion.html" target="_blank" rel="noopener">Abrir la guía</a></p>` },
-    { id: "gui2", title: "2. Instalación de fibra", min: 20, html: `
-      <p>El alta de fibra óptica completa: viaje, CTO con tag NFC, potencia, WiFi Design, certificación, materiales en TOA, formulario ALTAS y firma del FATC.</p>
-      <ul>
-        <li>76 pasos en 8 etapas, armados con videos de pantalla del 15-12-2026 y revisados con el manual de Toolbox.</li>
-        <li>La portada de cada guía tiene un selector para cambiar entre reparación e instalación.</li>
-        <li>Sirve para repasar antes de la visita o para consultar en terreno.</li>
-      </ul>
-      <p style="margin-top:18px"><a class="btn primary" href="capsulas/guia-toolbox/instalacion.html" target="_blank" rel="noopener">Abrir la guía</a></p>` }
+    { id: "gui1", title: "Abrir la guía", min: 1, html: `
+      <p>Elige la guía que necesitas. Se abre en pantalla completa y se avanza deslizando.</p>
+      <p style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn primary" href="capsulas/guia-toolbox/reparacion.html" target="_blank" rel="noopener">Reparación</a><a class="btn primary" href="capsulas/guia-toolbox/instalacion.html" target="_blank" rel="noopener">Instalación</a></p>` }
   ] }
 ];
 /* Glosario general de la Academia (usuario, 28-10-2026). Un término por línea y en orden alfabético por "t".
@@ -5541,8 +5528,8 @@ function seccionCapsulas() {
       <div class="caps">${capsulas().map(c => { const st = courseStats(S.progress, c); return `
         <button class="cap" data-open="${c.id}" title="${esc(c.summary)}">
           <span class="cap-img"><img src="${c.portada}" alt="" loading="lazy"><i aria-hidden="true"></i></span>
-          <span class="cap-txt"><em>${c.code} · ${mins(c)} min</em><strong>${esc(c.title)}</strong><span>${esc(c.summary)}</span>
-          <small class="${st.passed ? "ok" : ""}">${st.passed ? "✓ Aprobada" : st.done ? "Falta la prueba" : "Sin ver"}</small></span>
+          <span class="cap-txt"><em>${c.code}${c.enlace ? " · Guía de consulta" : " · " + mins(c) + " min"}</em><strong>${esc(c.title)}</strong><span>${esc(c.summary)}</span>
+          ${c.enlace ? "" : `<small class="${st.passed ? "ok" : ""}">${st.passed ? "✓ Aprobada" : st.done ? "Falta la prueba" : "Sin ver"}</small>`}</span>
         </button>`; }).join("")}
       </div>
     </section>`;
@@ -6715,6 +6702,7 @@ function onClick(e) {
   if (t.hasAttribute("data-recargar-prueba")) { S.pruebaCurso = null; render(); return; }
   if (S.view === "evals" && editorClick(t)) return;
   if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.open && course(t.dataset.open)?.enlace) { window.open(course(t.dataset.open).enlace, "_blank", "noopener"); return; }
   if (t.dataset.open) return openCourse(t.dataset.open, t.dataset.stepTo != null ? +t.dataset.stepTo : null);
   if (t.dataset.opt != null) { const q = t.closest(".chq"); if (q) { const ok = +t.dataset.opt === +q.dataset.ok; q.querySelectorAll("button").forEach(b => b.classList.remove("ok", "no")); t.classList.add(ok ? "ok" : "no"); const fb = q.querySelector(".fb"); fb.className = "fb " + (ok ? "ok" : "no"); fb.textContent = ok ? "✓ Correcto. " + q.dataset.fb : "Todavía no. Revisa la lección e intenta otra vez."; } return; }
   if (t.dataset.step != null) { S.step = +t.dataset.step; S.answers = {}; S.resultado = null; render(); $app.querySelector(".reader")?.scrollIntoView({ block: "start" }); return; }
