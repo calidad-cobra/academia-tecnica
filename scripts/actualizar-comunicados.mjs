@@ -8,7 +8,7 @@ const decodificar = t => t.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 // Datos para mostrar y para la campanita (la leen la Academia, la app de tecnicos y el portal supervisor Tigo).
-// comunicados.ajustes.json permite corregir a mano, por id de archivo: nombre, iso (fecha), tema, reemplazado.
+// comunicados.ajustes.json permite corregir a mano, por id de archivo: nombre, iso (fecha), tema, reemplazado, oculto (true = no se muestra).
 const ajustes = existsSync("comunicados.ajustes.json") ? JSON.parse(readFileSync("comunicados.ajustes.json", "utf8")) : {};
 const previo = existsSync("comunicados.json") ? JSON.parse(readFileSync("comunicados.json", "utf8")) : [];
 const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
@@ -44,7 +44,7 @@ for (const c of carpetas) {
   if (!archivos.length && previo.find(x => x.carpeta === c.carpeta)?.archivos.length) throw new Error(`La carpeta "${c.nombre}" vino vacia: se conserva la lista anterior`);
   const antes = previo.find(x => x.carpeta === c.carpeta)?.archivos.filter(a => a.alta !== undefined);
   const conocidos = antes?.length ? new Map(antes.map(a => [a.id, a.alta])) : null;
-  const completos = archivos.map(a => datos(a, conocidos)).concat(salida.length ? [] : extras).sort((a, b) => (b.iso || b.alta).localeCompare(a.iso || a.alta));
+  const completos = archivos.filter(a => !ajustes[a.id]?.oculto).map(a => datos(a, conocidos)).concat(salida.length ? [] : extras).sort((a, b) => (b.iso || b.alta).localeCompare(a.iso || a.alta));
   salida.push({ nombre: c.nombre, carpeta: c.carpeta, archivos: completos });
   console.log(`${c.nombre}: ${archivos.length} archivos`);
 }
