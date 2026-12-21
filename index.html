@@ -6051,7 +6051,7 @@ function viewUsuarios() {
   const selNiv = (id, v) => `<select id="${id}">${Object.entries(NIVELES).map(([k, n]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
   const selAg = (id, v) => casillasAg(id, v);
   const txt = (id, v, lista, ph) => `<input type="text" id="${id}" list="${lista}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off">`;
-  const listas = `<datalist id="l-empresas">${[...new Set([...EMPRESAS, ...(lista || []).map(p => p.empresa).filter(Boolean)])].map(e => `<option value="${esc(e)}">`).join("")}</datalist><datalist id="l-sups">${[...new Set((lista || []).map(p => p.supervisor).filter(Boolean))].map(e => `<option value="${esc(e)}">`).join("")}</datalist>`;
+  const listas = `<datalist id="l-empresas">${[...new Set([...EMPRESAS, ...(lista || []).map(p => p.empresa).filter(Boolean)])].map(e => `<option value="${esc(e)}">`).join("")}</datalist><datalist id="l-sups">${[...new Map([...(lista || []).map(p => p.supervisor), ...(lista || []).filter(p => ["supervisor", "jefe_zonal", "auditor"].includes(p.rol)).map(p => p.nombre)].filter(Boolean).map(e => [sinTildes(e), e])).values()].map(e => `<option value="${esc(e)}">`).join("")}</datalist>`;
   const q = u.filtro.trim().toLowerCase();
   const bajas = (lista || []).filter(p => p.activo === false).length;
   const filas = (lista || []).filter(p => (u.nivel === "baja" ? p.activo === false : p.activo !== false && (!u.nivel || p.rol === u.nivel)) && (!q || p.nombre.toLowerCase().includes(q) || rutFormato(p.rut).toLowerCase().includes(q) || p.rut.toLowerCase().includes(q.replace(/\./g, ""))));
