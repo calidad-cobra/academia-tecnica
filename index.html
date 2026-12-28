@@ -629,6 +629,7 @@ footer.foot .by b, .hero .credit b { text-transform: none; font-weight: 700; col
 
 <script>
 const ICONS = {
+  acometida: '<path d="M4 21V3"/><path d="M4 6c6 0 8 3 11 6"/><path d="M11 21v-7l5-4 5 4v7z"/>',
   altovalor: '<rect x="2" y="8" width="20" height="8" rx="2"/><circle cx="6" cy="12" r="1"/><circle cx="10" cy="12" r="1"/><path d="M15 12h4"/><path d="M5 8V5M19 8V5"/>',
   seg: '<path d="M3 17.5h18"/><path d="M5.5 17.5v-3.2a6.5 6.5 0 0 1 13 0v3.2"/><path d="M10 8.3V5.5h4v2.8"/><path d="M12 11v3"/>',
   her: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
@@ -5217,6 +5218,48 @@ ip ospf dead-interval 40</code></pre>
     { id: "gui1", title: "Abrir la guía", min: 1, html: `
       <p>Elige la guía que necesitas. Se abre en pantalla completa y se avanza deslizando.</p>
       <p style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn primary" href="capsulas/guia-toolbox/reparacion.html" target="_blank" rel="noopener">Reparación</a><a class="btn primary" href="capsulas/guia-toolbox/instalacion.html" target="_blank" rel="noopener">Instalación</a></p>` }
+  ] },
+{
+  id: "acometida", op: "tigo", solo: "dd9447d4-27d7-4ed7-b4b5-9244ae8ff353", code: "ACO-206", complementario: true, color: "--f6", fiber: "Blanca", short: "Normas de acometida",
+  title: "Normas de instalación de la acometida",
+  summary: "Propiedad de terceros, recorrido del drop y reservas, con un caso real de terreno.",
+  lessons: [
+    { id: "aco1", title: "1. La propiedad de terceros", min: 4, html: `
+<p>El drop va desde la caja de distribución hasta el domicilio del cliente. La casa, el local, el techo o el terreno de un vecino <strong>no son parte de la ruta</strong>.</p>
+<figure class="esquema"><img src="Imagenes/capsulas/acometida_recorrido.jpg?v=3" alt="Caso real. La casa del cliente es la del cartel negro; el drop se llevó por el local vecino." loading="lazy"><figcaption>Caso real. La casa del cliente es la del cartel negro; el drop se llevó por el local vecino.</figcaption></figure>
+<p>Que el cliente te contrate no te autoriza a usar la fachada de otra persona. Si no ves una ruta limpia, <strong>detén el tendido y llama a tu supervisor</strong> antes de fijar nada.</p>
+<figure class="esquema"><img src="Imagenes/capsulas/acometida_bajante.jpg" alt="Bajante del drop en la casa del vecino" loading="lazy"><figcaption>Bajante del drop en la casa del vecino</figcaption></figure>
+<figure class="esquema"><img src="Imagenes/capsulas/acometida_fachada.jpg" alt="Drop sobre la fachada del vecino, sin su consentimiento" loading="lazy"><figcaption>Drop sobre la fachada del vecino, sin su consentimiento</figcaption></figure>
+<div class="spec"><table><tr><th>Falta en la auditoría</th><th>Gravedad</th></tr><tr><td>Drop cruza propiedad privada</td><td>Leve</td></tr><tr><td>Daño a propiedad de terceros</td><td>Grave</td></tr></table></div>` },
+    { id: "aco2", title: "2. Recorrido y reserva exterior", min: 4, html: `
+<p>Antes de subir la escala, mira el recorrido completo desde la calle y decide por dónde irá el cable.</p>
+<ul><li>Fija el drop con tensores y soporte drop homologados.</li><li>No lo apoyes en luminarias, riostras ni ferretería de otra empresa.</li>
+<li>No lo dejes suelto en fachada ni sobre la techumbre.</li><li>Mantenlo alejado del bajante y de los ductos eléctricos.</li></ul>
+<p><strong>Reserva exterior</strong>, antes de ingresar al domicilio:</p>
+<figure class="esquema"><svg viewBox="0 0 640 260" role="img" aria-label="Reserva exterior de 2 metros en 4 vueltas">
+<path d="M10 60H250" stroke="#10233f" stroke-width="4" fill="none"/>
+<g fill="none" stroke="#10233f" stroke-width="3"><circle cx="300" cy="120" r="62"/><circle cx="305" cy="122" r="62"/><circle cx="310" cy="124" r="62"/><circle cx="315" cy="126" r="62"/></g>
+<path d="M250 60C290 58 320 62 330 66M340 186C380 205 440 205 630 205" stroke="#10233f" stroke-width="4" fill="none"/>
+<path d="M253 214H377" stroke="#1f7a4d" stroke-width="2"/><path d="M253 207v14M377 207v14" stroke="#1f7a4d" stroke-width="2"/>
+<text x="270" y="240" font-size="15" fill="#10233f">unos 15 cm</text><text x="405" y="105" font-size="15" fill="#10233f">4 vueltas = 2 metros</text>
+<text x="405" y="128" font-size="15" fill="#10233f">sin el autosoportante</text><text x="405" y="151" font-size="15" fill="#10233f">antes de entrar a la casa</text>
+</svg></figure>
+<div class="spec"><table><tr><th>Falta en la auditoría</th><th>Gravedad</th></tr><tr><td>Drop a baja altura</td><td>Grave</td></tr><tr><td>Drop en contacto con bajante eléctrico</td><td>Grave</td></tr><tr><td>Drop unido en fachada o en bajante</td><td>Grave</td></tr><tr><td>Drop suelto en fachada</td><td>Leve</td></tr><tr><td>Drop instalado sobre la techumbre</td><td>Leve</td></tr><tr><td>Drop tendido sin cuidar la estética</td><td>Leve</td></tr></table></div>` },
+    { id: "aco3", title: "3. Recorrido interior y entrega", min: 3, html: `
+<figure class="esquema"><svg viewBox="0 0 640 300" role="img" aria-label="Recorrido interior: 2 vueltas en el cambio de sentido y ultima fijacion a 30 cm del suelo">
+<rect x="0" y="268" width="640" height="32" fill="#e6eaf0"/>
+<path d="M20 50H300V238H430" stroke="#10233f" stroke-width="4" fill="none"/>
+<g fill="none" stroke="#10233f" stroke-width="3"><circle cx="300" cy="80" r="26"/><circle cx="304" cy="83" r="26"/></g>
+<circle cx="300" cy="238" r="7" fill="#1f7a4d"/>
+<rect x="430" y="222" width="110" height="34" rx="6" fill="#f3f5f9" stroke="#8a94a6"/><text x="462" y="244" font-size="15" fill="#10233f">HGU</text>
+<path d="M270 238V268M262 238h16M262 268h16" stroke="#1f7a4d" stroke-width="2" fill="none"/>
+<text x="180" y="258" font-size="15" fill="#10233f">30 cm</text>
+<text x="345" y="84" font-size="15" fill="#10233f">2 vueltas de 10 a 15 cm, fijas al muro</text>
+<text x="315" y="205" font-size="15" fill="#10233f">Última fijación: 2 clavos aislados o corchetes U</text>
+</svg></figure>
+<figure class="esquema"><img src="Imagenes/capsulas/acometida_reserva.jpg" alt="Del caso: reserva colgada con amarras sobre el equipo. Fuera de norma" loading="lazy"><figcaption>Del caso: reserva colgada sobre el equipo, con las amarras sin cortar. Fuera de norma</figcaption></figure>
+<div class="spec"><table><tr><th>Falta en la auditoría</th><th>Gravedad</th></tr><tr><td>Amarra plástica no cortada</td><td>Leve</td></tr><tr><td>Drop tendido sin cuidar la estética</td><td>Leve</td></tr></table></div>
+<p>Antes de irte: corta las colas de las amarras, ordena el cable, fotografía el recorrido completo y muéstrale al cliente por dónde quedó.</p>` }
   ] }
 ];
 /* Glosario general de la Academia (usuario, 28-10-2026). Un término por línea y en orden alfabético por "t".
@@ -5369,7 +5412,8 @@ const GLOSARIO = [
 ];
 /* Operación: un curso sin "op" es común; con "op" solo lo ve esa operación. Quien no tiene operación (admin, supervisor general) ve todos. */
 const OPERACIONES = { tigo: "Tigo", vtr: "VTR" };
-const cursosDe = op => TODOS_LOS_CURSOS.filter(c => !c.op || !op || c.op === op);
+// solo: id del usuario de una capsula asignada a un solo tecnico (no aparece a los demas ni en los reportes generales).
+const cursosDe = (op, uid) => TODOS_LOS_CURSOS.filter(c => (!c.op || !op || c.op === op) && (!c.solo || uid === "*" || c.solo === uid));
 const opNombre = op => OPERACIONES[op] || "—";
 let COURSES = TODOS_LOS_CURSOS;
 // Cursos complementarios (complementario: true): OBLIGATORIOS (usuario, 22-10-2026). Se muestran en su propia sección,
@@ -5765,7 +5809,7 @@ function viewDetalle() {
     <button class="crumb" data-go="panel">← Supervisión</button>
     <div class="page-head"><p class="eyebrow">Detalle · ${NIVELES[t.rol] || "Usuario"}</p><h1>${esc(t.nombre)}</h1><p>RUT ${esc(rutFormato(t.rut))}${t.operacion ? ` · Operación ${opNombre(t.operacion)}` : ""}. Notas de sus evaluaciones y respuestas de su último intento.</p></div>
     ${d.aviso ? `<p class="banner" role="status">${esc(d.aviso)}</p>` : ""}
-    ${d.cargando ? `<div class="empty">Cargando…</div>` : cursosDe(t.operacion).map(c => { const r = d.res.find(x => x.curso_id === c.id); return `
+    ${d.cargando ? `<div class="empty">Cargando…</div>` : cursosDe(t.operacion, t.id).map(c => { const r = d.res.find(x => x.curso_id === c.id); return `
     <section style="--fc: var(${c.color})">
       <div class="sec-title" style="margin-bottom:16px"><h2 style="font-size:24px"><span class="code"><i></i>${c.code}</span> <b>${esc(c.title)}</b></h2>
         ${r ? `<button type="button" class="btn" data-reiniciar="${c.id}">Habilitar nuevos intentos</button>` : ""}</div>
@@ -6466,7 +6510,7 @@ async function descargarExcel() {
     await loadTeam();
     if (!S.teamOk) throw new Error("equipo");
     // Lo mismo que se ve en pantalla: la operación filtrada (o todas) y sus cursos.
-    const op = S.opFiltro, cols = op ? cursosDe(op) : TODOS_LOS_CURSOS;
+    const op = S.opFiltro, cols = cursosDe(op);
     const equipo = equipoFiltrado(op);
     const avance = equipo.map(t => {
       const fila = { "Nombre": t.nombre, "RUT": rutFormato(t.rut), "Nivel": NIVELES[t.rol] || "", "Operación": t.operacion ? opNombre(t.operacion) : "", ...datosPersona(t) };
@@ -6819,7 +6863,7 @@ async function entrar() {
   if (!perfil) { await sb.auth.signOut(); S.auth = "fuera"; S.loginError = "Tu cuenta no tiene perfil en la academia. Avísale a tu supervisor."; render(); return; }
   if (perfil.activo === false) { await sb.auth.signOut(); S.auth = "fuera"; S.loginError = "Tu acceso está desactivado. Habla con tu supervisor."; render(); return; }
   S.me = perfil; S.loginError = "";
-  COURSES = cursosDe(perfil.operacion); S.opFiltro = perfil.operacion || "";
+  COURSES = cursosDe(perfil.operacion, perfil.rol === "admin" ? "*" : perfil.id); S.opFiltro = perfil.operacion || "";
   if (perfil.debe_cambiar_clave) { S.auth = "cambiar"; render(); return; }
   const { data: av } = await sb.from("avance").select("lecciones, evaluaciones, actualizado_en").eq("usuario_id", perfil.id).maybeSingle();
   S.progress = { lessons: av?.lecciones || {}, quiz: av?.evaluaciones || {}, updatedAt: av?.actualizado_en || null };
