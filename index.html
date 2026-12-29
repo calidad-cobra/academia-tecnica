@@ -6024,7 +6024,7 @@ function viewPanel() {
         <td>${puedoRestablecer(t) ? `<button type="button" class="reset" data-reset="${t.id}" data-nombre="${esc(t.nombre)}">Restablecer</button>` : "—"}</td></tr>`).join("")
         : `<tr><td colspan="${cols.length + 8}" style="text-align:center;color:var(--muted)">Nadie coincide con la búsqueda.</td></tr>`}
       </tbody></table></div></section>`}
-    ${S.me?.rol === "admin" ? viewCapsulaSalesforce() + viewIngresos() : ""}
+    ${S.me?.rol === "admin" ? viewCapsulaNfc() + viewCapsulaSalesforce() + viewIngresos() : ""}
   </div>`;
 }
 
@@ -6406,6 +6406,37 @@ function viewAtencion(equipo, cols) {
       <td class="n">${t.p.updatedAt ? fmtDate(t.p.updatedAt) : "Nunca"}</td></tr>`).join("")}
     </tbody></table></div>` : `<div class="empty">${todas.length ? "Nadie en este grupo." : "Todo el equipo comenzó sus cursos y nadie tiene pruebas reprobadas."}</div>`}</section>`;
 }
+// Cápsula NFC en Toolbox (Planta Externa, sin cuenta): quién empezó y quién terminó (usuario, 29-12).
+function nfcPorPersona() {
+  const m = new Map();
+  for (const x of S.nfc || []) {
+    if (!m.has(x.rut)) m.set(x.rut, { rut: x.rut, nombre: x.nombre, inicio: "", fin: "" });
+    const f = m.get(x.rut); f[x.capsula === "nfc-toolbox-fin" ? "fin" : "inicio"] = x.fecha;
+  }
+  return [...m.values()];
+}
+function viewCapsulaNfc() {
+  const personas = nfcPorPersona(), listos = personas.filter(f => f.fin).length;
+  return `<section data-capsula-nfc>
+    <div class="sec-title"><h2>Cápsula <b>etiqueta NFC</b></h2></div>
+    <p style="margin:-14px 0 18px;color:var(--muted)">${S.nfcError ? "No se pudo leer el registro." : `Planta Externa: ${personas.length} ${personas.length === 1 ? "persona empezó" : "personas empezaron"} y ${listos} ${listos === 1 ? "terminó" : "terminaron"}.`} <a href="capsulas/nfc-toolbox.html" target="_blank" rel="noopener">Abrir la cápsula</a></p>
+    ${personas.length ? `<div class="filters" style="margin-bottom:14px"><button type="button" class="btn primary" data-excel-nfc>Descargar Excel</button></div>
+    <div class="panel table detalle ingresos" tabindex="0"><table><thead><tr><th>Nombre</th><th>RUT</th><th>Empezó</th><th>Terminó</th></tr></thead><tbody>${personas.map(f => `<tr><td>${esc(f.nombre)}</td><td class="n">${esc(rutFormato(f.rut))}</td><td class="n">${f.inicio ? fmtFechaHora(f.inicio) : "—"}</td><td class="n">${f.fin ? fmtFechaHora(f.fin) : "Pendiente"}</td></tr>`).join("")}</tbody></table></div>`
+    : S.nfcError ? "" : `<div class="empty">Todavía no se ha anotado nadie.</div>`}
+  </section>`;
+}
+async function excelNfc() {
+  try {
+    await cargarXLSX();
+    const wb = XLSX.utils.book_new();
+    const h = XLSX.utils.json_to_sheet(nfcPorPersona().map(f => ({ "RUT": rutFormato(f.rut), "Nombre": f.nombre, "Empezó": f.inicio ? fmtFechaHora(f.inicio) : "", "Terminó": f.fin ? fmtFechaHora(f.fin) : "Pendiente" })));
+    h["!cols"] = [{ wch: 14 }, { wch: 34 }, { wch: 22 }, { wch: 22 }];
+    XLSX.utils.book_append_sheet(wb, h, "Etiqueta NFC");
+    XLSX.writeFile(wb, `capsula-nfc-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch {
+    S.aviso = "No se pudo generar el Excel. Revisa tu conexión e inténtalo de nuevo."; render();
+  }
+}
 // Ingresos a la cápsula Salesforce: RUT y nombre que escribió cada persona (usuario, 10-12).
 function capsulaPorPersona() {
   const m = new Map();
@@ -6589,6 +6620,8 @@ async function loadTeam() {
     S.ingresos = ing || [];
     const { data: cap, error: eCap } = await leerTodo(() => sb.from("ingresos_capsula").select("rut, nombre, fecha, dispositivo").eq("capsula", "salesforce").order("fecha", { ascending: false }));
     S.capIng = cap || []; S.capError = !!eCap;
+    const { data: nfc, error: eNfc } = await leerTodo(() => sb.from("registro_capsulas").select("rut, nombre, capsula, fecha").in("capsula", ["nfc-toolbox", "nfc-toolbox-fin"]).order("fecha", { ascending: false }).order("id"));
+    S.nfc = nfc || []; S.nfcError = !!eNfc;
   }
   S.teamLoaded = true;
 }
@@ -6721,6 +6754,7 @@ function onClick(e) {
   if (t.hasAttribute("data-excel")) return descargarExcel();
   if (t.hasAttribute("data-excel-ing")) return excelIngresos();
   if (t.hasAttribute("data-excel-cap")) return excelCapsula();
+  if (t.hasAttribute("data-excel-nfc")) return excelNfc();
   if (t.dataset.ing != null) { S.ingVista = t.dataset.ing; render(); return; }
   if (t.dataset.usEditar) { Object.assign(us(), { editId: t.dataset.usEditar, editError: "", borrador: null }); render(); return; }
   if (t.hasAttribute("data-us-cancelar")) { us().editId = null; render(); return; }
